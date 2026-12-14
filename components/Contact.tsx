@@ -1,107 +1,140 @@
 'use client';
 
-import { Check, Copy, Download, Github, Linkedin, Mail } from 'lucide-react';
-import { Crosshair } from './ArchitecturalGrid';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Check } from 'lucide-react';
+import MagneticButton from './MagneticButton';
 
-interface ContactProps {
-  copied: boolean;
-  onCopyEmail: () => void;
-}
+export default function Contact() {
+  const [copied, setCopied] = useState(false);
+  const [timeStr, setTimeStr] = useState('');
 
-export default function Contact({ copied, onCopyEmail }: ContactProps) {
+  useEffect(() => {
+    const updateTime = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        setTimeStr(`${formatted} WIB`);
+      } catch {
+        setTimeStr('UTC+7');
+      }
+    };
+    updateTime();
+    const id = setInterval(updateTime, 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const handleCopyEmail = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText('anggasspm@gmail.com').catch(() => {});
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
+  };
+
   return (
-    <section id="contact" className="relative border-b border-line">
-      <div className="relative mx-auto max-w-[1120px] border-x border-line">
-        <Crosshair position="bottom-left" />
-        <Crosshair position="bottom-right" />
+    <footer
+      id="contact"
+      className="bg-ink text-stone-canvas px-6 pb-10 pt-24 md:px-12 md:pt-36 lg:px-16"
+    >
+      <div className="mx-auto max-w-[1440px]">
+        {/* Colossal Closing Statement */}
+        <h2 className="text-[clamp(44px,8.6vw,132px)] font-normal leading-[0.94] tracking-[-0.045em] text-stone-canvas">
+          Let&apos;s work
+          <br />
+          together
+        </h2>
 
-        <div className="relative overflow-hidden px-5 py-16 text-center sm:px-10 sm:py-20">
-          {/* Subtle top warm radial glow — static CSS */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 h-48 w-[520px] -translate-x-1/2 rounded-full"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgba(229,169,82,0.12), transparent 72%)',
-            }}
-          />
+        {/* Architectural Rule with Sculptural Overlapping Magnetic Circle */}
+        <div className="relative mt-16 border-t border-stone-canvas/20 pt-14 md:mt-20 md:pt-16">
+          <div className="mb-10 md:absolute md:-top-[72px] md:right-12 md:mb-0">
+            <MagneticButton
+              href="mailto:anggasspm@gmail.com"
+              strength={0.34}
+              className="inline-flex h-36 w-36 items-center justify-center rounded-full bg-cobalt text-[14px] font-medium tracking-[-0.01em] text-white transition-colors duration-300 hover:bg-cobalt-hover"
+            >
+              Get in touch
+            </MagneticButton>
+          </div>
 
-          <div className="relative z-10 mx-auto flex max-w-[640px] flex-col items-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1 font-mono text-[11px] tracking-[0.1em] text-muted uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-signal animate-signal" />
-              04 / Availability: Open
+          {/* Minimal Outline Pill Actions */}
+          <div className="flex flex-wrap items-center gap-3.5">
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="inline-flex items-center gap-2.5 rounded-full border border-stone-canvas/25 px-6 py-3.5 text-[14px] text-stone-canvas transition-colors hover:border-stone-canvas hover:bg-stone-canvas hover:text-ink"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  Copied anggasspm@gmail.com
+                </>
+              ) : (
+                <span>anggasspm@gmail.com</span>
+              )}
+            </button>
+
+            <a
+              href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`}
+              download="CV_Anggas_FullStackDev.pdf"
+              className="inline-flex items-center gap-2 rounded-full border border-stone-canvas/25 px-6 py-3.5 text-[14px] text-stone-canvas transition-colors hover:border-stone-canvas hover:bg-stone-canvas hover:text-ink"
+            >
+              <span>Download CV (PDF)</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+
+        {/* Whisper-Quiet Bottom Rail */}
+        <div className="mt-24 flex flex-col justify-between gap-8 border-t border-stone-canvas/15 pt-8 text-[13px] sm:flex-row sm:items-end md:mt-32">
+          <div className="flex flex-wrap gap-10">
+            <div>
+              <div className="text-[11px] tracking-[0.06em] text-stone-canvas/45 uppercase">
+                Edition
+              </div>
+              <div className="mt-1.5 text-stone-canvas/90">2026 © Anggas Putra</div>
             </div>
+            <div>
+              <div className="text-[11px] tracking-[0.06em] text-stone-canvas/45 uppercase">
+                Local Time
+              </div>
+              <div className="mt-1.5 font-mono text-[12.5px] text-stone-canvas/90 tabular-nums">
+                {timeStr || 'Jakarta, UTC+7'}
+              </div>
+            </div>
+          </div>
 
-            <h2 className="mt-6 font-display text-[clamp(32px,5vw,56px)] font-semibold leading-[1.06] tracking-[-0.035em] text-ink">
-              Let&apos;s build something
-              <br />
-              <span className="font-medium italic text-accent-soft">worth trusting.</span>
-            </h2>
-
-            <p className="mt-4 max-w-[46ch] text-[15px] leading-[1.7] text-muted">
-              Open to software engineering internships and full-time roles across backend,
-              full-stack, AI engineering, and privacy-first web systems.
-            </p>
-
-            <div className="mt-9 flex w-full flex-wrap items-center justify-center gap-2.5 sm:w-auto">
-              <a
-                href="mailto:anggasspm@gmail.com"
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-ink px-5 font-mono text-[12px] font-semibold text-[#08090A] transition-colors hover:bg-white active:scale-[0.98] sm:w-auto"
-              >
-                <Mail className="h-3.5 w-3.5" />
-                anggasspm@gmail.com
-              </a>
-
-              <button
-                type="button"
-                onClick={onCopyEmail}
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] border border-line bg-surface px-4 font-mono text-[12px] text-ink transition-colors hover:border-line-strong hover:bg-panel active:scale-[0.98] sm:w-auto"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-signal" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 text-muted" />
-                    Copy Email
-                  </>
-                )}
-              </button>
-
-              <a
-                href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`}
-                download="CV_Anggas_FullStackDev.pdf"
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] border border-line bg-surface px-4 font-mono text-[12px] text-ink transition-colors hover:border-line-strong hover:bg-panel active:scale-[0.98] sm:w-auto"
-              >
-                <Download className="h-3.5 w-3.5 text-accent" />
-                Download CV
-              </a>
-
-              <a
-                href="https://www.linkedin.com/in/anggasspm"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] border border-line bg-surface px-4 font-mono text-[12px] text-muted transition-colors hover:border-line-strong hover:text-ink sm:w-auto"
-              >
-                <Linkedin className="h-3.5 w-3.5" />
-                LinkedIn
-              </a>
-
+          <div>
+            <div className="text-[11px] tracking-[0.06em] text-stone-canvas/45 uppercase">
+              Socials
+            </div>
+            <div className="mt-1.5 flex items-center gap-6 text-stone-canvas">
               <a
                 href="https://github.com/anggasspm"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] border border-line bg-surface px-4 font-mono text-[12px] text-muted transition-colors hover:border-line-strong hover:text-ink sm:w-auto"
+                className="editorial-link"
               >
-                <Github className="h-3.5 w-3.5" />
                 GitHub
+              </a>
+              <a
+                href="https://www.linkedin.com/in/anggasspm"
+                target="_blank"
+                rel="noreferrer"
+                className="editorial-link"
+              >
+                LinkedIn
+              </a>
+              <a href="mailto:anggasspm@gmail.com" className="editorial-link">
+                Email
               </a>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </footer>
   );
 }

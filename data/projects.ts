@@ -4,14 +4,12 @@ export interface ProjectItem {
   id: ProjectId;
   index: string;
   title: string;
-  slug: string;
-  domain: string;
-  statusLabel: string;
-  statusTone: 'emerald' | 'accent';
+  role: string;
+  year: string;
+  matteBg: string;
   summary: string;
   problem: string;
-  architecture: string[];
-  metrics: { label: string; value: string }[];
+  decisions: string[];
   stack: string[];
   repoUrl: string;
   liveUrl?: string;
@@ -22,101 +20,77 @@ export const PROJECTS: ProjectItem[] = [
     id: 'pulseguard',
     index: '01',
     title: 'PulseGuard',
-    slug: 'pulseguard.go',
-    domain: 'API Telemetry & Anti-SSRF',
-    statusLabel: '99.98% SLA',
-    statusTone: 'emerald',
+    role: 'Backend & Systems — Go, Next.js',
+    year: '2026',
+    matteBg: '#1D2025',
     summary:
-      'High-concurrency API uptime monitor and TLS expiry sentinel built with Go worker pools and dial-time DNS rebinding protection.',
+      'High-concurrency API uptime monitor and TLS expiry tracker built with Go worker pools and dial-time anti-SSRF protection.',
     problem:
-      'Standard uptime checkers are vulnerable to SSRF and DNS rebinding against internal subnets, and often rely on bloated cloud runtimes.',
-    architecture: [
-      'Custom net.Dialer Control hook validates every resolved IPv4/IPv6 at TCP dial-time to block private/loopback/metadata CIDR ranges.',
-      'Bounded Go goroutine worker pool with per-check timeout budgets, jittered scheduling, and zero-lock telemetry aggregation.',
-      'Dual-storage repository pattern: pure-Go SQLite (WAL mode) for zero-Docker local runs and PostgreSQL for cloud deployment.',
-      'Next.js real-time telemetry console tracking P95 latency sparklines, status history bars, and certificate expiration alerts.',
+      'Naive uptime checkers are vulnerable to DNS rebinding and SSRF attacks targeting internal cloud metadata IPs, while many monitoring stacks force heavy container setups locally.',
+    decisions: [
+      'Intercepted TCP connections inside a custom net.Dialer Control hook to verify every resolved IPv4/IPv6 address against private, loopback, and link-local CIDR ranges before packets leave.',
+      'Structured checks around a bounded Go goroutine pool with per-request context timeouts and jittered scheduling to prevent thundering herds.',
+      'Abstracted persistence behind a dual-driver repository: pure-Go SQLite (WAL mode) for instant zero-Docker local development and PostgreSQL for production.',
+      'Built a fast Next.js telemetry interface tracking latency sparklines, status history strips, TLS certificate countdowns, and HMAC-signed webhook alerts.',
     ],
-    metrics: [
-      { label: 'SSRF Defense', value: 'Dial-Time' },
-      { label: 'Concurrency', value: 'Go Pool' },
-      { label: 'Runtime', value: '0 Docker' },
-    ],
-    stack: ['Go 1.27', 'Next.js', 'TypeScript', 'SQLite / Postgres', 'HMAC Webhooks'],
+    stack: ['Go 1.27', 'Next.js', 'TypeScript', 'SQLite (WAL)', 'PostgreSQL', 'HMAC'],
     repoUrl: 'https://github.com/anggasspm',
   },
   {
     id: 'docaudit',
     index: '02',
     title: 'DocAudit',
-    slug: 'docaudit.py',
-    domain: 'UU PDP Hybrid RAG Auditor',
-    statusLabel: 'UU PDP Safe',
-    statusTone: 'accent',
+    role: 'Applied AI & Privacy — FastAPI, Hybrid RAG',
+    year: '2026',
+    matteBg: '#D8D4C9',
     summary:
-      'Privacy-first Indonesian contract and SOP risk analyzer featuring pre-storage PII redaction, Hybrid RAG (BM25 + vector RRF), and 24h auto-TTL.',
+      'Indonesian contract and SOP risk auditor featuring deterministic pre-storage PII redaction (UU PDP), Hybrid RAG retrieval, and 24-hour auto-TTL.',
     problem:
-      'Uploading contracts containing NIK, phone numbers, and bank accounts to generic AI tools risks violating Indonesia UU PDP privacy mandates.',
-    architecture: [
-      'Deterministic PII redaction pipeline masks NIK, NPWP, email, phone, and account numbers BEFORE indexing or LLM prompt construction.',
-      'Hybrid retrieval fuses lexical BM25 and dense embeddings via Reciprocal Rank Fusion (RRF) with clause-level citation spotlighting.',
-      'Automatic 24-hour TTL purge plus instant cryptographic-style manual deletion across document chunks and metadata store.',
-      'Streaming SSE audit desk with dual-pane synchronized document sheet, risk severity tags, and grounded Q&A verification.',
+      'Uploading contracts containing NIK, phone numbers, and bank account details to generic AI chat interfaces creates direct compliance and confidentiality exposure under Indonesia’s UU PDP.',
+    decisions: [
+      'Engineered a deterministic PII redaction pass that masks NIK, NPWP, email addresses, phone numbers, and bank accounts before chunking, storage, or LLM invocation.',
+      'Combined lexical BM25 scoring with dense vector search via Reciprocal Rank Fusion (RRF) so exact clause citations and conceptual risk queries resolve cleanly.',
+      'Enforced an automatic 24-hour document TTL alongside one-click permanent purge across both vector chunks and document metadata.',
+      'Designed a dual-pane audit desk with streaming SSE answers and click-to-highlight citation scrolling synchronized to individual contract clauses.',
     ],
-    metrics: [
-      { label: 'PII Masking', value: 'Pre-Storage' },
-      { label: 'Retention', value: '24h TTL' },
-      { label: 'Retrieval', value: 'Hybrid RRF' },
-    ],
-    stack: ['Python', 'FastAPI', 'Hybrid RAG', 'pgvector / SQLite', 'Next.js SSE'],
+    stack: ['Python', 'FastAPI', 'Hybrid RAG (RRF)', 'pgvector / SQLite', 'Next.js', 'SSE'],
     repoUrl: 'https://github.com/anggasspm',
   },
   {
     id: 'zeroupload',
     index: '03',
     title: 'ZeroUpload',
-    slug: 'zeroupload.rs',
-    domain: 'Rust WASM Local Studio',
-    statusLabel: '0 B Sent',
-    statusTone: 'emerald',
+    role: 'Local-First Engine — Rust, WebAssembly',
+    year: '2026',
+    matteBg: '#E1DFD8',
     summary:
-      '100% browser-local privacy studio powered by Rust WebAssembly in Web Workers for KTP watermarking, irreversible pixel redaction, EXIF stripping, and PDF tools.',
+      '100% browser-local privacy studio powered by Rust WebAssembly in Web Workers for KTP watermarking, irreversible pixel redaction, EXIF stripping, and local PDF operations.',
     problem:
-      'Users routinely upload sensitive ID cards and legal PDFs to ad-riddled online converters that silently retain copies on remote servers.',
-    architecture: [
-      'Compiled Rust crate (wasm-pack --release) executes pixel-level redaction, anti-misuse diagonal KTP watermarks, and EXIF stripping inside Web Workers.',
-      'Strict Content-Security-Policy (connect-src none) guarantees zero outbound network requests — verifiable live in browser DevTools.',
-      'Irreversible redaction overwrites raw RGBA pixel buffers directly before re-encoding, preventing metadata or layer recovery.',
-      'Swiss-utility interface with tactile instrument controls, real-time before/after inspection, and instant local PDF merge/split.',
+      'People routinely upload identity documents and sensitive PDFs to ad-supported web utilities that transmit files to third-party servers with opaque retention policies.',
+    decisions: [
+      'Compiled a dedicated Rust core crate via wasm-pack to run heavy image manipulation, diagonal anti-misuse KTP watermarking, and EXIF stripping inside dedicated Web Workers.',
+      'Implemented irreversible pixel redaction by directly overwriting raw RGBA image buffers before re-encoding, leaving zero recoverable layers or metadata.',
+      'Locked outbound traffic with a strict Content-Security-Policy (connect-src none) so zero-upload behavior can be verified directly in browser DevTools.',
+      'Built a tactile Swiss-utility interface with live before/after inspection and browser-side PDF merge and split.',
     ],
-    metrics: [
-      { label: 'Bytes Uploaded', value: '0 B' },
-      { label: 'Core Engine', value: 'Rust WASM' },
-      { label: 'Threading', value: 'Web Worker' },
-    ],
-    stack: ['Rust', 'WebAssembly', 'Web Workers', 'Next.js', 'Strict CSP'],
+    stack: ['Rust', 'WebAssembly', 'Web Workers', 'Next.js', 'TypeScript', 'Strict CSP'],
     repoUrl: 'https://github.com/anggasspm',
   },
   {
     id: 'gitbrief',
     index: '04',
     title: 'GitBrief',
-    slug: 'gitbrief.ts',
-    domain: 'AI Codebase Intelligence',
-    statusLabel: 'Live Prod',
-    statusTone: 'emerald',
+    role: 'Full-Stack & AI — TypeScript, GitHub API',
+    year: 'Live',
+    matteBg: '#191B20',
     summary:
-      'Automated GitHub repository architecture mapper and pull-request risk analyzer built to compress onboarding and review cycles.',
+      'Automated GitHub repository architecture mapper and pull-request risk analyzer built to shorten code review and onboarding time.',
     problem:
-      'Engineering teams lose hours reconstructing undocumented repository boundaries and hunting hidden blast-radius risks inside large pull requests.',
-    architecture: [
-      'GitHub REST/GraphQL ingestion pipeline parses repository trees, dependency manifests, and commit diffs into structured context windows.',
-      'Risk-scoring engine surfaces breaking API modifications, sensitive config touches, and architectural drift inside PR reviews.',
-      'Deployed live in production with fast streaming summaries and shareable repository architecture briefs.',
-    ],
-    metrics: [
-      { label: 'Status', value: 'Live Prod' },
-      { label: 'Analysis', value: 'Repo + PR' },
-      { label: 'Output', value: 'Risk Score' },
+      'Engineers lose hours navigating unfamiliar repository structures and hunting subtle blast-radius regressions buried inside large pull requests.',
+    decisions: [
+      'Built a GitHub ingestion pipeline that summarizes repository trees, key dependency boundaries, and commit diffs into structured review briefs.',
+      'Added pull-request risk scoring to highlight configuration changes, sensitive file touches, and potential contract drift.',
+      'Shipped to production on Vercel with fast streaming outputs and shareable architecture summaries.',
     ],
     stack: ['TypeScript', 'Next.js', 'GitHub API', 'LLM Pipelines', 'Vercel'],
     repoUrl: 'https://github.com/anggasspm',

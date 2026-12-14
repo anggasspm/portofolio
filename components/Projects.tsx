@@ -1,291 +1,307 @@
 'use client';
 
-import { useEffect } from 'react';
-import { ArrowUpRight, FileCode2, Github, X } from 'lucide-react';
-import { PROJECTS, type ProjectId, type ProjectItem } from '@/data/projects';
-import { Crosshair } from './ArchitecturalGrid';
-import ProjectPreview from './ProjectPreviews';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, X } from 'lucide-react';
+import { PROJECTS, type ProjectItem } from '@/data/projects';
+import ProjectArtwork from './ProjectArtworks';
 
-interface ProjectsProps {
-  activeProjectId: ProjectId | null;
-  onSelectProject: (id: ProjectId | null) => void;
-}
+export default function Projects() {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
-export default function Projects({
-  activeProjectId,
-  onSelectProject,
-}: ProjectsProps) {
-  const activeProject: ProjectItem | null =
-    PROJECTS.find((p) => p.id === activeProjectId) ?? null;
+  // Smooth cursor-following floating preview reel (runs rAF ONLY while hovering list)
+  const previewRef = useRef<HTMLDivElement>(null);
+  const cursorBadgeRef = useRef<HTMLDivElement>(null);
+  const targetPos = useRef({ x: 0, y: 0 });
+  const currentPos = useRef({ x: 0, y: 0 });
+  const badgePos = useRef({ x: 0, y: 0 });
+  const rafId = useRef<number | null>(null);
+
+  const isHovering = hoveredIdx !== null;
 
   useEffect(() => {
-    if (!activeProject) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onSelectProject(null);
+    if (!isHovering) {
+      if (rafId.current !== null) {
+        cancelAnimationFrame(rafId.current);
+        rafId.current = null;
+      }
+      return;
+    }
+
+    const tick = () => {
+      currentPos.current.x += (targetPos.current.x - currentPos.current.x) * 0.14;
+      currentPos.current.y += (targetPos.current.y - currentPos.current.y) * 0.14;
+
+      badgePos.current.x += (targetPos.current.x - badgePos.current.x) * 0.22;
+      badgePos.current.y += (targetPos.current.y - badgePos.current.y) * 0.22;
+
+      if (previewRef.current) {
+        previewRef.current.style.transform = `translate3d(${currentPos.current.x - 195}px, ${currentPos.current.y - 135}px, 0)`;
+      }
+      if (cursorBadgeRef.current) {
+        cursorBadgeRef.current.style.transform = `translate3d(${badgePos.current.x - 38}px, ${badgePos.current.y - 38}px, 0)`;
+      }
+
+      rafId.current = requestAnimationFrame(tick);
     };
+
+    rafId.current = requestAnimationFrame(tick);
+    return () => {
+      if (rafId.current !== null) {
+        cancelAnimationFrame(rafId.current);
+        rafId.current = null;
+      }
+    };
+  }, [isHovering]);
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeProject, onSelectProject]);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedProject]);
+
+  const handleListMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    targetPos.current = { x: e.clientX, y: e.clientY };
+    if (!isHovering) {
+      currentPos.current = { x: e.clientX, y: e.clientY };
+      badgePos.current = { x: e.clientX, y: e.clientY };
+    }
+  };
+
+  const activeIndex = hoveredIdx ?? 0;
 
   return (
-    <section id="projects" className="relative border-b border-line">
-      <div className="relative mx-auto max-w-[1120px] border-x border-line">
-        <Crosshair position="bottom-left" />
-        <Crosshair position="bottom-right" />
+    <section id="work" className="px-6 pb-24 pt-6 md:px-12 md:pb-36 lg:px-16">
+      {/* Quiet Swiss Index Header */}
+      <div className="mb-6 flex items-baseline justify-between text-[12px] tracking-[0.06em] text-ink-muted uppercase">
+        <span>Selected Work</span>
+        <span className="font-mono tabular-nums">(04)</span>
+      </div>
 
-        {/* Section Header */}
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line px-5 py-8 sm:px-10">
-          <div>
-            <div className="font-mono text-[11px] tracking-[0.14em] text-accent uppercase">
-              01 / Selected Systems
-            </div>
-            <h2 className="mt-2 font-display text-[clamp(26px,3.8vw,40px)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
-              Engineered for{' '}
-              <span className="font-medium italic text-accent-soft">real constraints.</span>
-            </h2>
-          </div>
-          <p className="max-w-[44ch] text-[13.5px] leading-[1.6] text-muted">
-            Interactive previews below run purely in SVG/DOM. Open any{' '}
-            <span className="text-ink">Architecture Brief</span> for system design trade-offs.
-          </p>
-        </div>
+      {/* Full-Bleed Typographic Index Rows */}
+      <div
+        onMouseMove={handleListMouseMove}
+        onMouseLeave={() => setHoveredIdx(null)}
+        className="border-t border-ink/15"
+      >
+        {PROJECTS.map((project, idx) => {
+          const isDimmed = hoveredIdx !== null && hoveredIdx !== idx;
+          const isActive = hoveredIdx === idx;
 
-        {/* Unified 2x2 Architectural Grid — Zero Card-Inside-Card Fatigue */}
-        <div className="grid grid-cols-1 lg:grid-cols-2">
-          {PROJECTS.map((project, idx) => {
-            const isBottomRowDesktop = idx >= 2;
-            const isRightColDesktop = idx % 2 === 1;
+          return (
+            <button
+              key={project.id}
+              type="button"
+              onMouseEnter={(e) => {
+                targetPos.current = { x: e.clientX, y: e.clientY };
+                if (hoveredIdx === null) {
+                  currentPos.current = { x: e.clientX, y: e.clientY };
+                  badgePos.current = { x: e.clientX, y: e.clientY };
+                }
+                setHoveredIdx(idx);
+              }}
+              onClick={() => setSelectedProject(project)}
+              className={`group block w-full border-b border-ink/15 py-9 text-left transition-opacity duration-300 md:py-12 ${
+                isDimmed ? 'lg:opacity-30' : 'opacity-100'
+              }`}
+            >
+              {/* Mobile / Tablet Inline Framed Preview */}
+              <div className="mb-6 aspect-[16/10] w-full overflow-hidden rounded-[4px] lg:hidden">
+                <ProjectArtwork id={project.id} matteBg={project.matteBg} />
+              </div>
 
-            return (
-              <article
-                key={project.id}
-                className={`arch-cell flex flex-col justify-between p-5 sm:p-8 ${
-                  idx < PROJECTS.length - 1 ? 'border-b border-line' : ''
-                } ${isBottomRowDesktop ? 'lg:border-b-0' : ''} ${
-                  !isRightColDesktop ? 'lg:border-r lg:border-line' : ''
-                }`}
-              >
-                <div>
-                  {/* Index & Domain Header */}
-                  <div className="mb-4 flex items-center justify-between gap-3">
-                    <span className="font-mono text-[11px] tracking-[0.1em] text-subtle uppercase tabular-nums">
-                      {project.index} / {project.domain}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] tracking-[0.06em] uppercase ${
-                        project.statusTone === 'emerald'
-                          ? 'border-emerald-signal/25 bg-emerald-signal/10 text-emerald-signal'
-                          : 'border-accent/25 bg-accent/10 text-accent-soft'
-                      }`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          project.statusTone === 'emerald' ? 'bg-emerald-signal' : 'bg-accent'
-                        }`}
-                      />
-                      {project.statusLabel}
-                    </span>
-                  </div>
-
-                  {/* Interactive Lightweight Mini-Preview */}
-                  <ProjectPreview id={project.id} />
-
-                  {/* Title & Summary */}
-                  <h3 className="mt-6 font-display text-[26px] font-semibold leading-[1.12] tracking-[-0.025em] text-ink">
+              <div className="flex flex-col justify-between gap-3 md:flex-row md:items-baseline">
+                {/* Colossal Neo-Grotesque Project Title */}
+                <div
+                  className={`flex items-baseline gap-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isActive ? 'lg:translate-x-5' : 'lg:translate-x-0'
+                  }`}
+                >
+                  <span className="hidden font-mono text-[12px] text-ink-faint tabular-nums sm:inline">
+                    {project.index}
+                  </span>
+                  <h2 className="text-[clamp(34px,6.2vw,88px)] font-normal leading-[1.02] tracking-[-0.04em] text-ink">
                     {project.title}
-                  </h3>
-
-                  <p className="mt-2.5 text-[14px] leading-[1.68] text-muted">
-                    {project.summary}
-                  </p>
-
-                  {/* 3 Tabular Engineering Metrics */}
-                  <div className="mt-5 grid grid-cols-3 divide-x divide-line rounded-[8px] border border-line bg-[#08090A]/80">
-                    {project.metrics.map((m) => (
-                      <div key={m.label} className="px-3 py-2.5">
-                        <div className="font-mono text-[12px] font-medium text-ink tabular-nums">
-                          {m.value}
-                        </div>
-                        <div className="mt-0.5 font-mono text-[9.5px] tracking-[0.06em] text-subtle uppercase">
-                          {m.label}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  </h2>
                 </div>
 
-                {/* Stack & Actions Footer */}
-                <div className="mt-6 border-t border-line pt-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-[5px] border border-line bg-bg px-2 py-0.5 font-mono text-[10.5px] text-muted"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => onSelectProject(project.id)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-line-strong bg-white/[0.04] px-3.5 font-mono text-[11.5px] font-medium text-ink transition-colors hover:border-accent/50 hover:bg-accent/10 hover:text-accent-soft active:scale-[0.98]"
-                    >
-                      <FileCode2 className="h-3.5 w-3.5 text-accent" />
-                      Architecture Brief
-                    </button>
-
-                    {project.liveUrl ? (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex h-9 items-center gap-1.5 rounded-[7px] bg-ink px-3.5 font-mono text-[11.5px] font-semibold text-[#08090A] transition-colors hover:bg-white active:scale-[0.98]"
-                      >
-                        Live Demo
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                    ) : (
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex h-9 items-center gap-1.5 rounded-[7px] px-3 font-mono text-[11.5px] text-muted transition-colors hover:text-ink"
-                      >
-                        <Github className="h-3.5 w-3.5" />
-                        GitHub
-                      </a>
-                    )}
-                  </div>
+                {/* Right Role & Year */}
+                <div
+                  className={`flex items-baseline justify-between gap-8 text-[14px] text-ink-muted transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:justify-end ${
+                    isActive ? 'lg:-translate-x-5' : 'lg:translate-x-0'
+                  }`}
+                >
+                  <span>{project.role}</span>
+                  <span className="font-mono text-[12px] text-ink-faint tabular-nums">
+                    {project.year}
+                  </span>
                 </div>
-              </article>
-            );
-          })}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Desktop Floating Cursor-Following Editorial Preview Reel */}
+      <div
+        ref={previewRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-30 hidden h-[270px] w-[390px] lg:block"
+      >
+        <div
+          className={`h-full w-full overflow-hidden rounded-[4px] shadow-[0_30px_80px_rgba(20,20,19,0.22)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isHovering ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
+          }`}
+        >
+          <div
+            className="h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: `translateY(-${activeIndex * 100}%)` }}
+          >
+            {PROJECTS.map((project) => (
+              <div key={project.id} className="h-[270px] w-[390px]">
+                <ProjectArtwork id={project.id} matteBg={project.matteBg} />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Architecture Brief Specification Modal */}
-      {activeProject && (
+      {/* Floating Circular "View" Cursor Pill */}
+      <div
+        ref={cursorBadgeRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-40 hidden h-[76px] w-[76px] lg:block"
+      >
+        <div
+          className={`flex h-full w-full items-center justify-center rounded-full bg-cobalt text-[13px] font-medium text-white transition-all duration-200 ease-out ${
+            isHovering ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+          }`}
+        >
+          View
+        </div>
+      </div>
+
+      {/* Full-Height Warm Editorial Case Study Drawer */}
+      {selectedProject && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="brief-modal-title"
-          onClick={() => onSelectProject(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          aria-labelledby="case-study-title"
+          onClick={() => setSelectedProject(null)}
+          className="animate-overlay-in fixed inset-0 z-50 flex justify-end bg-ink/45 backdrop-blur-[2px]"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-in max-h-[88vh] w-full max-w-[660px] overflow-y-auto rounded-[14px] border border-line-strong bg-[#0C0E12] p-6 shadow-[0_28px_90px_rgba(0,0,0,0.8)] sm:p-8"
+            className="animate-drawer-in flex h-full w-full max-w-[680px] flex-col overflow-y-auto bg-[#F4F3EF] text-ink shadow-[-24px_0_80px_rgba(20,20,19,0.2)]"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
-              <div>
-                <div className="font-mono text-[11px] tracking-[0.12em] text-accent uppercase">
-                  {activeProject.index} · Architecture Specification
-                </div>
-                <h3
-                  id="brief-modal-title"
-                  className="mt-1.5 font-display text-[30px] font-semibold leading-tight tracking-[-0.03em] text-ink"
-                >
-                  {activeProject.title}
-                </h3>
-                <p className="mt-1 font-mono text-[12px] text-muted">{activeProject.domain}</p>
-              </div>
+            {/* Sticky Drawer Top Bar */}
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink/12 bg-[#F4F3EF]/95 px-6 py-5 backdrop-blur-sm sm:px-10">
+              <span className="font-mono text-[12px] text-ink-muted tabular-nums">
+                Case Study {selectedProject.index} / 04
+              </span>
               <button
                 type="button"
-                onClick={() => onSelectProject(null)}
-                aria-label="Close modal"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border border-line bg-surface text-muted transition-colors hover:border-line-strong hover:text-ink"
+                onClick={() => setSelectedProject(null)}
+                aria-label="Close case study"
+                className="inline-flex items-center gap-1.5 text-[13px] text-ink-muted transition-colors hover:text-ink"
               >
+                <span>Close</span>
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-6 space-y-6">
-              <div>
-                <div className="font-mono text-[10.5px] tracking-[0.12em] text-subtle uppercase">
-                  Problem Context
+            {/* Case Study Body */}
+            <div className="flex-1 px-6 py-9 sm:px-10 sm:py-12">
+              <div className="text-[13px] text-ink-muted">{selectedProject.role}</div>
+              <h3
+                id="case-study-title"
+                className="mt-2 text-[clamp(36px,5.5vw,56px)] font-medium leading-[1.02] tracking-[-0.04em] text-ink"
+              >
+                {selectedProject.title}
+              </h3>
+
+              <p className="mt-5 text-[17px] leading-[1.6] text-ink/85">
+                {selectedProject.summary}
+              </p>
+
+              {/* Framed Artwork Header */}
+              <div className="mt-8 aspect-[16/10] w-full overflow-hidden rounded-[4px]">
+                <ProjectArtwork id={selectedProject.id} matteBg={selectedProject.matteBg} />
+              </div>
+
+              {/* Problem */}
+              <div className="mt-10 border-t border-ink/12 pt-6">
+                <div className="text-[12px] tracking-[0.06em] text-ink-muted uppercase">
+                  Context
                 </div>
-                <p className="mt-2 text-[14.5px] leading-[1.7] text-muted">
-                  {activeProject.problem}
+                <p className="mt-3 text-[15px] leading-[1.72] text-ink/80">
+                  {selectedProject.problem}
                 </p>
               </div>
 
-              <div>
-                <div className="font-mono text-[10.5px] tracking-[0.12em] text-subtle uppercase">
-                  Key Engineering Decisions
+              {/* Architecture Decisions */}
+              <div className="mt-9 border-t border-ink/12 pt-6">
+                <div className="text-[12px] tracking-[0.06em] text-ink-muted uppercase">
+                  Engineering Decisions
                 </div>
-                <ul className="mt-3 space-y-2.5">
-                  {activeProject.architecture.map((bullet, i) => (
+                <ol className="mt-4 space-y-4">
+                  {selectedProject.decisions.map((decision, i) => (
                     <li
-                      key={bullet}
-                      className="flex items-start gap-3 text-[13.5px] leading-[1.65] text-ink/90"
+                      key={decision}
+                      className="grid grid-cols-[28px_1fr] gap-3 text-[14.5px] leading-[1.68] text-ink/85"
                     >
-                      <span className="mt-0.5 shrink-0 font-mono text-[11px] text-accent tabular-nums">
+                      <span className="font-mono text-[12px] text-ink-faint tabular-nums">
                         0{i + 1}
                       </span>
-                      <span>{bullet}</span>
+                      <span>{decision}</span>
                     </li>
                   ))}
-                </ul>
+                </ol>
               </div>
 
-              <div className="grid grid-cols-3 divide-x divide-line rounded-[8px] border border-line bg-surface/60">
-                {activeProject.metrics.map((m) => (
-                  <div key={m.label} className="px-3.5 py-3">
-                    <div className="font-mono text-[13px] font-medium text-ink tabular-nums">
-                      {m.value}
-                    </div>
-                    <div className="mt-0.5 font-mono text-[10px] tracking-[0.06em] text-subtle uppercase">
-                      {m.label}
-                    </div>
-                  </div>
-                ))}
+              {/* Stack */}
+              <div className="mt-9 border-t border-ink/12 pt-6">
+                <div className="text-[12px] tracking-[0.06em] text-ink-muted uppercase">
+                  Built With
+                </div>
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-ink">
+                  {selectedProject.stack.map((tech) => (
+                    <span key={tech}>{tech}</span>
+                  ))}
+                </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
-                {activeProject.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-[5px] border border-line bg-bg px-2.5 py-1 font-mono text-[11px] text-muted"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-              <div className="flex flex-wrap gap-2.5">
-                {activeProject.liveUrl && (
+              {/* Action Row */}
+              <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-ink/12 pt-8">
+                {selectedProject.liveUrl && (
                   <a
-                    href={activeProject.liveUrl}
+                    href={selectedProject.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-[7px] bg-ink px-4 font-mono text-[12px] font-semibold text-[#08090A] transition-colors hover:bg-white"
+                    className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[14px] font-medium text-stone-canvas transition-colors hover:bg-cobalt hover:text-white"
                   >
-                    Open Live Demo
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    Visit live site
+                    <ArrowUpRight className="h-4 w-4" />
                   </a>
                 )}
                 <a
-                  href={activeProject.repoUrl}
+                  href={selectedProject.repoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-line bg-surface px-4 font-mono text-[12px] text-ink transition-colors hover:border-line-strong"
+                  className="inline-flex items-center gap-2 rounded-full border border-ink/25 px-6 py-3 text-[14px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-stone-canvas"
                 >
-                  <Github className="h-3.5 w-3.5" />
-                  GitHub Profile
+                  GitHub profile
+                  <ArrowUpRight className="h-4 w-4" />
                 </a>
               </div>
-              <button
-                type="button"
-                onClick={() => onSelectProject(null)}
-                className="font-mono text-[11.5px] text-subtle transition-colors hover:text-ink"
-              >
-                Esc to close
-              </button>
             </div>
           </div>
         </div>

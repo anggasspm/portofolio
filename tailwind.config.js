@@ -8,24 +8,24 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        bg: '#08090A',
-        surface: '#0E1013',
-        panel: '#13161B',
-        line: 'rgba(255, 255, 255, 0.08)',
-        'line-strong': 'rgba(255, 255, 255, 0.16)',
-        ink: '#F3F4F6',
-        muted: '#9499A6',
-        subtle: '#646A78',
-        accent: '#E5A952',
-        'accent-soft': '#F5CD89',
-        emerald: {
-          signal: '#10B981',
+        stone: {
+          canvas: '#ECEBE7',
+          soft: '#E3E1DB',
+          frame: '#DDDAD2',
+        },
+        ink: {
+          DEFAULT: '#141413',
+          muted: '#666560',
+          faint: '#9A9892',
+        },
+        cobalt: {
+          DEFAULT: '#2A48FF',
+          hover: '#1F3BE0',
         },
       },
       fontFamily: {
-        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-        display: ['"Fraunces Variable"', 'Georgia', 'serif'],
-        body: ['"Instrument Sans Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['"Instrument Sans Variable"', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
     },
   },

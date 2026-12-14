@@ -1,164 +1,83 @@
-'use client';
+import { ArrowDownRight } from 'lucide-react';
+import MagneticButton from './MagneticButton';
 
-import { ArrowUpRight, Command, Mail } from 'lucide-react';
-import { PROJECTS, type ProjectId } from '@/data/projects';
-import { Crosshair } from './ArchitecturalGrid';
-
-interface HeroProps {
-  onSelectProject: (id: ProjectId) => void;
-  onOpenCommand: () => void;
-}
-
-export default function Hero({ onSelectProject, onOpenCommand }: HeroProps) {
+export default function Hero() {
   return (
-    <section id="hero" className="relative border-b border-line">
-      <div className="relative mx-auto max-w-[1120px] border-x border-line">
-        <Crosshair position="bottom-left" />
-        <Crosshair position="bottom-right" />
-
-        {/* Main 12-col Architectural Split */}
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Narrative Column */}
-          <div className="px-5 pb-12 pt-14 sm:px-10 sm:pb-16 sm:pt-20 lg:col-span-7 lg:border-r lg:border-line">
-            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 font-mono text-[11px] tracking-[0.06em] text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-signal animate-signal" />
-              Available for SWE Internships &amp; Full-Time · Jakarta
-            </div>
-
-            <h1 className="mt-7 font-display text-[clamp(38px,5.6vw,66px)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">
-              Anggas builds
-              <br />
-              <span className="font-medium italic text-accent-soft">resilient systems</span>
-              <span className="text-ink">.</span>
-            </h1>
-
-            <p className="mt-6 max-w-[50ch] text-[15.5px] leading-[1.7] text-muted sm:text-[16.5px]">
-              Informatics student &amp; systems-minded full-stack engineer shipping production
-              software across{' '}
-              <span className="text-ink">TypeScript, Go, Python, and Rust WebAssembly</span> — from
-              dial-time anti-SSRF telemetry and UU PDP Hybrid RAG auditing to 100% browser-local
-              document engines.
-            </p>
-
-            {/* Concentric CTA Pair */}
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
-                href="#projects"
-                className="inline-flex h-10 items-center gap-2 rounded-[8px] bg-ink px-4 font-mono text-[12px] font-semibold tracking-[0.01em] text-[#08090A] transition-all hover:bg-white active:scale-[0.98]"
-              >
-                Inspect 4 Systems
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-
-              <button
-                type="button"
-                onClick={onOpenCommand}
-                className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-line bg-surface px-4 font-mono text-[12px] text-ink transition-colors hover:border-line-strong hover:bg-panel active:scale-[0.98]"
-              >
-                <Command className="h-3.5 w-3.5 text-accent" />
-                Command Palette
-                <kbd className="rounded border border-line bg-bg px-1.5 py-0.5 text-[10px] text-subtle">
-                  Ctrl K
-                </kbd>
-              </button>
-
-              <a
-                href="mailto:anggasspm@gmail.com"
-                className="inline-flex h-10 items-center gap-2 rounded-[8px] px-3 font-mono text-[12px] text-muted transition-colors hover:text-ink"
-              >
-                <Mail className="h-3.5 w-3.5" />
-                Email
-              </a>
-            </div>
+    <section
+      id="top"
+      className="flex min-h-[calc(100svh-80px)] flex-col justify-between px-6 pb-8 pt-6 md:px-12 md:pb-10 lg:px-16"
+    >
+      {/* Top Asymmetric Swiss Intro Row */}
+      <div className="grid grid-cols-1 gap-8 pt-4 md:grid-cols-12 md:pt-10">
+        <div className="md:col-span-5">
+          <div className="inline-flex items-center gap-2 text-[14px] text-ink-muted">
+            <ArrowDownRight className="h-4 w-4 text-ink" />
+            <span>Full-Stack &amp; Systems Engineer</span>
           </div>
-
-          {/* Right Live System Registry Card */}
-          <div className="flex flex-col justify-center border-t border-line bg-surface/40 px-5 py-10 sm:px-8 lg:col-span-5 lg:border-t-0">
-            <div className="overflow-hidden rounded-[12px] border border-line bg-[#0B0D10]">
-              <div className="flex items-center justify-between border-b border-line bg-surface/70 px-4 py-2.5 font-mono text-[10.5px] tracking-[0.1em] text-subtle uppercase">
-                <span>Shipped Systems Index</span>
-                <span className="text-emerald-signal tabular-nums">04 / VERIFIED</span>
-              </div>
-
-              <div className="divide-y divide-line">
-                {PROJECTS.map((project) => (
-                  <button
-                    key={project.id}
-                    type="button"
-                    onClick={() => onSelectProject(project.id)}
-                    className="group flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/[0.03]"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                            project.statusTone === 'emerald' ? 'bg-emerald-signal' : 'bg-accent'
-                          }`}
-                        />
-                        <span className="truncate font-mono text-[12.5px] font-medium text-ink group-hover:text-accent-soft transition-colors">
-                          {project.slug}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 truncate pl-3.5 text-[12px] text-muted">
-                        {project.domain}
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      <span className="rounded-[5px] border border-line bg-surface px-2 py-0.5 font-mono text-[10.5px] text-muted tabular-nums">
-                        {project.statusLabel}
-                      </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center justify-between border-t border-line bg-surface/40 px-4 py-2 font-mono text-[10.5px] text-subtle">
-                <span>Click any row for Architecture Brief</span>
-                <span className="text-muted">60 FPS · 0 WebGL</span>
-              </div>
-            </div>
-          </div>
+          <p className="mt-2 font-mono text-[12px] text-ink-muted tabular-nums">
+            UPN Veteran Jakarta · GPA 3.92
+          </p>
         </div>
 
-        {/* Unified 4-Cell Architectural Metrics Rail */}
-        <div className="grid grid-cols-2 divide-x divide-y divide-line border-t border-line sm:grid-cols-4 sm:divide-y-0">
-          <div className="px-5 py-5 sm:px-8">
-            <div className="font-mono text-[10px] tracking-[0.12em] text-subtle uppercase">
-              Academic Standing
-            </div>
-            <div className="mt-1.5 font-display text-[26px] font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">
-              3.92 <span className="font-mono text-[12px] font-normal text-muted">/ 4.00</span>
-            </div>
-          </div>
+        <div className="md:col-span-5 md:col-start-8">
+          <p className="max-w-[38ch] text-[16px] leading-[1.6] tracking-[-0.01em] text-ink md:text-[18px]">
+            Designing and engineering calm, resilient web software — across Go backend systems,
+            privacy-first AI retrieval, and Rust WebAssembly.
+          </p>
+        </div>
+      </div>
 
-          <div className="px-5 py-5 sm:px-8">
-            <div className="font-mono text-[10px] tracking-[0.12em] text-subtle uppercase">
-              Flagship Systems
-            </div>
-            <div className="mt-1.5 font-display text-[26px] font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">
-              04 <span className="font-mono text-[12px] font-normal text-muted">Shipped</span>
-            </div>
-          </div>
+      {/* Bottom Monumental Edge-to-Edge Poster Typography */}
+      <div className="mt-16 md:mt-20">
+        <h1 className="select-none font-sans text-[clamp(56px,13.8vw,216px)] font-medium leading-[0.88] tracking-[-0.052em] text-ink">
+          Anggas Putra
+        </h1>
 
-          <div className="px-5 py-5 sm:px-8">
-            <div className="font-mono text-[10px] tracking-[0.12em] text-subtle uppercase">
-              Core Languages
-            </div>
-            <div className="mt-1.5 font-mono text-[14px] font-medium leading-[26px] text-ink">
-              TS · Go · Py · Rust
-            </div>
-          </div>
+        {/* Crisp Baseline Architectural Rule */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-ink/15 pt-5 text-[13px] text-ink-muted">
+          <span>I Gusti Bagus Anggas Putra Maheswara</span>
 
-          <div className="px-5 py-5 sm:px-8">
-            <div className="font-mono text-[10px] tracking-[0.12em] text-subtle uppercase">
-              Institution
-            </div>
-            <div className="mt-1.5 font-mono text-[13px] font-medium leading-[26px] text-ink">
-              UPN Veteran Jakarta
-            </div>
+          <div className="flex items-center gap-6">
+            <span className="hidden sm:inline">TypeScript · Go · Python · Rust</span>
+            <a href="#work" className="editorial-link font-medium text-ink">
+              Selected Work (04)
+            </a>
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Editorial statement band right below the hero — massive whitespace,
+ * asymmetric 12-col split, and ONE sculptural magnetic circular button.
+ */
+export function EditorialIntro() {
+  return (
+    <section className="px-6 py-24 md:px-12 md:py-36 lg:px-16">
+      <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-12 md:gap-8">
+        <div className="md:col-span-7">
+          <p className="text-[clamp(24px,3.2vw,44px)] font-normal leading-[1.2] tracking-[-0.03em] text-ink">
+            Building software that holds up under real engineering constraints — fast in the
+            browser, safe at the network boundary, and clear by design.
+          </p>
+        </div>
+
+        <div className="flex flex-col items-start gap-10 md:col-span-4 md:col-start-9">
+          <p className="text-[15px] leading-[1.7] text-ink-muted">
+            The intersection of systems programming, security, and sharp interface craft is where I
+            do my best work. Every project below was engineered end-to-end without bloated
+            dependencies.
+          </p>
+
+          <MagneticButton
+            href="#about"
+            strength={0.32}
+            className="inline-flex h-36 w-36 items-center justify-center rounded-full bg-ink text-[14px] font-medium tracking-[-0.01em] text-stone-canvas transition-colors duration-300 hover:bg-cobalt hover:text-white"
+          >
+            About me
+          </MagneticButton>
         </div>
       </div>
     </section>

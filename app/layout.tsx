@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
-import '@fontsource-variable/fraunces';
 import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Anggas — Full-Stack & Systems Engineer',
+  title: 'Anggas Putra — Full-Stack & Systems Engineer',
   description:
-    'Portfolio of I Gusti Bagus Anggas Putra Maheswara — Full-Stack & Systems Engineer building high-concurrency Go platforms, privacy-first Hybrid RAG AI, and Rust WebAssembly tools.',
+    'I Gusti Bagus Anggas Putra Maheswara — Software Engineer building resilient Go systems, privacy-first Hybrid RAG, and local-first Rust WebAssembly software.',
 };
 
 export default function RootLayout({
@@ -17,7 +16,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-bg text-ink font-body antialiased selection:bg-accent/25 selection:text-ink overflow-x-hidden">
+      <body className="bg-stone-canvas text-ink font-sans overflow-x-hidden">
         {children}
       </body>
     </html>

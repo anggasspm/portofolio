@@ -1,13 +1,13 @@
-# Anggas — Full-Stack & Systems Engineer Portfolio
+# Anggas Putra — Software Engineer Portfolio
 
-Ultra-lightweight **Obsidian Architectural Grid** portfolio (inspired by Linear, Vercel Geist, and design-engineering craft) engineered with Next.js static export, zero WebGL overhead, interactive SVG project telemetry previews, and a keyboard-first `Ctrl+K` Command Palette.
+Minimal Swiss editorial portfolio modeled after Awwwards-winning developer typography and layout principles (Dennis Snellenberg / Aristide Benoist): warm architectural stone canvas (`#ECEBE7`), deep charcoal ink (`#141413`), single neo-grotesque typography (`Instrument Sans`) with extreme scale contrast, tactile magnetic controls, cursor-following project preview reel, slide-over case study sheet, and monolithic dark footer.
 
-## Featured Systems
+## Selected Work
 
-1. **PulseGuard** — Go 1.27 + Next.js API Uptime Monitor & Dial-Time Anti-SSRF Sentinel
-2. **DocAudit** — Python FastAPI + Hybrid RAG (RRF) UU PDP Indonesian Contract & SOP Auditor
-3. **ZeroUpload** — Rust WebAssembly (`wasm-pack`) 100% Client-Side KTP Watermark, Pixel Redaction & PDF Studio
-4. **GitBrief** — AI GitHub Repository & PR Risk Intelligence (`https://gitbriefs.vercel.app/`)
+1. **PulseGuard** — Go 1.27 + Next.js API Uptime Monitor & Dial-Time Anti-SSRF
+2. **DocAudit** — FastAPI + Hybrid RAG (RRF) UU PDP Contract & SOP Risk Auditor
+3. **ZeroUpload** — Rust WebAssembly (`wasm-pack`) 100% Local Privacy & PDF Studio
+4. **GitBrief** — TypeScript + Next.js AI GitHub Repository & PR Risk Intelligence (`https://gitbriefs.vercel.app/`)
 
 ## Local Development
 
@@ -17,11 +17,9 @@ npm run dev
 # Open http://localhost:3003
 ```
 
-## Production Build (GitHub Pages Static Export)
+## Production Build (GitHub Pages)
 
 ```bash
 npm run typecheck
 npm run build
 ```
-
-Production builds automatically set `basePath: "/portofolio"` and `assetPrefix: "/portofolio/"` for `https://anggasspm.github.io/portofolio/`, while `npm run dev` serves directly at `http://localhost:3003`.
