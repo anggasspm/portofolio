@@ -1,67 +1,82 @@
 'use client';
+
 import { useEffect, useRef } from 'react';
 
 export default function CustomCursor() {
-  const cursorRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
+    document.body.classList.add('has-custom-cursor');
+
     let mx = window.innerWidth / 2;
     let my = window.innerHeight / 2;
     let rx = mx;
     let ry = my;
+    let visible = false;
 
-    const handlePointerMove = (e: PointerEvent) => {
+    const handleMove = (e: PointerEvent) => {
       mx = e.clientX;
       my = e.clientY;
-      if (cursorRef.current) {
-        cursorRef.current.style.left = `${mx}px`;
-        cursorRef.current.style.top = `${my}px`;
+      if (!visible) {
+        visible = true;
+        if (dotRef.current) dotRef.current.style.opacity = '1';
+        if (ringRef.current) ringRef.current.style.opacity = '1';
+      }
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
       }
     };
 
-    let animationFrameId: number;
-    const ringLoop = () => {
+    const handleOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest('input, textarea')) {
+        document.body.classList.remove('cursor-hover');
+        return;
+      }
+      if (target.closest('a, button, [data-hover]')) {
+        document.body.classList.add('cursor-hover');
+      } else {
+        document.body.classList.remove('cursor-hover');
+      }
+    };
+
+    let rafId = 0;
+    const tick = () => {
       rx += (mx - rx) * 0.16;
       ry += (my - ry) * 0.16;
       if (ringRef.current) {
-        ringRef.current.style.left = `${rx}px`;
-        ringRef.current.style.top = `${ry}px`;
+        ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
       }
-      animationFrameId = requestAnimationFrame(ringLoop);
+      rafId = requestAnimationFrame(tick);
     };
 
-    window.addEventListener('pointermove', handlePointerMove);
-    ringLoop();
-
-    const addHover = () => document.body.classList.add('cursor-hover');
-    const removeHover = () => document.body.classList.remove('cursor-hover');
-
-    const hoverElements = document.querySelectorAll('[data-hover]');
-    hoverElements.forEach((el) => {
-      el.addEventListener('pointerenter', addHover);
-      el.addEventListener('pointerleave', removeHover);
-    });
+    window.addEventListener('pointermove', handleMove, { passive: true });
+    document.addEventListener('mouseover', handleOver, { passive: true });
+    rafId = requestAnimationFrame(tick);
 
     return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      cancelAnimationFrame(animationFrameId);
-      hoverElements.forEach((el) => {
-        el.removeEventListener('pointerenter', addHover);
-        el.removeEventListener('pointerleave', removeHover);
-      });
+      document.body.classList.remove('has-custom-cursor', 'cursor-hover');
+      window.removeEventListener('pointermove', handleMove);
+      document.removeEventListener('mouseover', handleOver);
+      cancelAnimationFrame(rafId);
     };
   }, []);
 
   return (
     <>
       <div
-        ref={cursorRef}
-        className="fixed top-0 left-0 w-[6px] h-[6px] rounded-full bg-white z-[200] pointer-events-none -translate-x-1/2 -translate-y-1/2 hidden md:block"
+        ref={dotRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[220] hidden h-[5px] w-[5px] rounded-full bg-gold-soft opacity-0 transition-opacity duration-200 md:block"
       />
       <div
         ref={ringRef}
-        className="fixed top-0 left-0 w-[34px] h-[34px] rounded-full border border-white/50 z-[200] pointer-events-none -translate-x-1/2 -translate-y-1/2 transition-[width,height,border-color] duration-250 ease-out hidden md:block [.cursor-hover_&]:w-[56px] [.cursor-hover_&]:h-[56px] [.cursor-hover_&]:border-white"
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[219] hidden h-[30px] w-[30px] rounded-full border border-gold/45 opacity-0 transition-[width,height,border-color,opacity] duration-200 ease-out md:block [.cursor-hover_&]:h-[48px] [.cursor-hover_&]:w-[48px] [.cursor-hover_&]:border-gold-soft"
       />
     </>
   );

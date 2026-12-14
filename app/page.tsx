@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import CustomCursor from '@/components/CustomCursor';
 import Loader from '@/components/Loader';
 import ThreeScene from '@/components/ThreeScene';
@@ -13,18 +13,16 @@ import Contact from '@/components/Contact';
 import TerminalFooter from '@/components/TerminalFooter';
 
 export default function Home() {
-  const [loaded, setLoaded] = useState(false);
+  const [, setLoaded] = useState(false);
+  const handleLoaded = useCallback(() => setLoaded(true), []);
 
   return (
     <>
-      <Loader onComplete={() => setLoaded(true)} />
+      <Loader onComplete={handleLoaded} />
       <CustomCursor />
       <ThreeScene />
 
-      <div className="veil" />
-      <div id="progress-track" className="fixed top-0 left-0 right-0 h-[2px] z-[110] bg-white/6">
-        <div id="progress-bar" className="h-full w-0 bg-gradient-to-r from-accent to-accent-2 shadow-[0_0_10px_var(--accent)]" />
-      </div>
+      <div className="hero-scrim" aria-hidden="true" />
 
       <Navbar />
 

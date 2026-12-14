@@ -1,4 +1,5 @@
 'use client';
+
 import { useEffect, useState, useRef, useCallback } from 'react';
 
 const navItems = [
@@ -11,64 +12,60 @@ const navItems = [
 
 export default function Navbar() {
   const [activeTab, setActiveTab] = useState('hero');
-  const [indicatorStyle, setIndicatorStyle] = useState({});
+  const [scrollPct, setScrollPct] = useState(0);
+  const [indicatorStyle, setIndicatorStyle] = useState<React.CSSProperties>({});
   const navRef = useRef<HTMLElement>(null);
 
-  // Fungsi untuk menghitung posisi indikator secara presisi
   const updateIndicator = useCallback((tabId: string) => {
-    const activeEl = document.querySelector(`[data-target="${tabId}"]`) as HTMLElement;
+    const activeEl = document.querySelector(`[data-target="${tabId}"]`) as HTMLElement | null;
     const navEl = navRef.current;
-    
     if (activeEl && navEl) {
       const elRect = activeEl.getBoundingClientRect();
       const navRect = navEl.getBoundingClientRect();
-      
       setIndicatorStyle({
         width: `${elRect.width}px`,
-        transform: `translateX(${elRect.left - navRect.left - 7}px)`,
+        transform: `translateX(${elRect.left - navRect.left - 5}px)`,
       });
     }
   }, []);
 
-  // Logika mendeteksi scroll
   useEffect(() => {
     const handleScroll = () => {
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      setScrollPct(Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)));
+
       const sectionEls = navItems.map((item) => document.getElementById(item.id));
       let idx = 0;
       let best = Infinity;
-
       sectionEls.forEach((el, i) => {
         if (el) {
-          const d = Math.abs(el.getBoundingClientRect().top - 90);
+          const d = Math.abs(el.getBoundingClientRect().top - 110);
           if (d < best) {
             best = d;
             idx = i;
           }
         }
       });
-      
-      const newActive = navItems[idx].id;
-      if (newActive !== activeTab) {
-        setActiveTab(newActive);
-      }
+
+      const nextId = navItems[idx]?.id ?? 'hero';
+      setActiveTab((prev) => (prev === nextId ? prev : nextId));
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [activeTab]);
+  }, []);
 
-  // Update tampilan indikator saat tab berubah atau layar di-resize
   useEffect(() => {
     updateIndicator(activeTab);
-    
-    const handleResize = () => updateIndicator(activeTab);
-    window.addEventListener('resize', handleResize);
-    
-    // Memastikan posisi indikator benar setelah font/halaman selesai di-render
-    const timer = setTimeout(() => updateIndicator(activeTab), 150);
-    
+    const onResize = () => updateIndicator(activeTab);
+    window.addEventListener('resize', onResize);
+    const timer = setTimeout(() => updateIndicator(activeTab), 160);
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', onResize);
       clearTimeout(timer);
     };
   }, [activeTab, updateIndicator]);
@@ -81,44 +78,52 @@ export default function Navbar() {
     }
     const targetEl = document.getElementById(targetId);
     if (targetEl) {
-      const scrollTarget = targetEl.querySelector('.section-label, .contact-label') || targetEl;
-      const navBottom = navRef.current?.getBoundingClientRect().bottom || 0;
-      const targetPosition = scrollTarget.getBoundingClientRect().top + window.scrollY - navBottom - 30;
-      window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+      const navBottom = navRef.current?.getBoundingClientRect().bottom || 72;
+      const top = targetEl.getBoundingClientRect().top + window.scrollY - navBottom - 20;
+      window.scrollTo({ top, behavior: 'smooth' });
     }
   };
 
   return (
     <>
-      {/* Top Scrim (Efek gradasi hitam di belakang navbar) */}
-      <div 
-        className="fixed top-0 left-0 right-0 h-[120px] z-[90] pointer-events-none"
-        style={{ background: 'linear-gradient(180deg, var(--bg) 0%, rgba(5,7,10,0.75) 45%, transparent 100%)' }}
-      />
-      
+      {/* Top Scroll Progress Filament */}
+      <div
+        aria-hidden="true"
+        className="fixed left-0 right-0 top-0 z-[115] h-[2px] bg-[rgba(255,244,224,0.06)]"
+      >
+        <div
+          className="h-full bg-gradient-to-r from-amber via-gold to-gold-soft shadow-[0_0_12px_rgba(232,168,85,0.65)] transition-[width] duration-100 ease-out"
+          style={{ width: `${scrollPct}%` }}
+        />
+      </div>
+
+      {/* Concentric Floating Obsidian Pill Navbar */}
       <nav
         id="navbar"
         ref={navRef}
-        className="fixed top-[20px] left-1/2 -translate-x-1/2 z-[100] flex items-center gap-[2px] p-[7px] rounded-full border border-[rgba(255,255,255,0.14)] bg-gradient-to-b from-[rgba(255,255,255,0.12)] to-[rgba(255,255,255,0.03)] backdrop-blur-[20px] backdrop-saturate-[180%] shadow-[0_10px_34px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(0,0,0,0.2)] max-w-[92vw] overflow-x-auto scrollbar-none"
+        aria-label="Primary navigation"
+        className="fixed left-1/2 top-5 z-[100] flex max-w-[94vw] -translate-x-1/2 items-center gap-[2px] overflow-x-auto rounded-full border border-[rgba(255,244,224,0.12)] bg-[rgba(8,10,15,0.74)] p-[5px] shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,244,224,0.10)] backdrop-blur-[18px] [scrollbar-width:none]"
       >
-        {/* Indikator Latar Belakang Kapsul Aktif */}
         <span
-          id="nav-indicator"
-          className="absolute top-[7px] left-[7px] h-[calc(100%-14px)] rounded-full bg-[rgba(255,255,255,0.09)] z-0 pointer-events-none transition-all duration-350 ease-[cubic-bezier(.16,1,.3,1)]"
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[5px] top-[5px] z-0 h-[calc(100%-10px)] rounded-full border border-gold/25 bg-gold/10 transition-all duration-300 ease-[cubic-bezier(.16,1,.3,1)]"
           style={indicatorStyle}
         />
-        
+
         {navItems.map((item, idx) => (
           <a
             key={item.id}
             href={`#${item.id}`}
             data-target={item.id}
+            data-hover
             onClick={(e) => scrollToSection(e, item.id)}
-            className={`relative z-[1] font-mono text-[12px] px-[15px] py-[9px] rounded-full whitespace-nowrap transition-colors duration-250 ${
-              idx === 0 
-                ? 'text-[#eef2f5] font-bold mr-[6px] pr-[14px] border-r border-[rgba(255,255,255,0.12)]' 
-                : ''
-            } ${activeTab === item.id ? 'text-[#eef2f5] font-semibold' : 'text-muted hover:text-[#eef2f5]'}`}
+            className={`relative z-[1] whitespace-nowrap rounded-full px-3.5 py-2 font-mono text-[11.5px] tracking-[0.04em] transition-colors duration-200 ${
+              idx === 0 ? 'mr-1 pr-4' : ''
+            } ${
+              activeTab === item.id
+                ? 'font-semibold text-[#FFF8EB]'
+                : 'text-muted hover:text-ink'
+            }`}
           >
             {item.label}
           </a>
