@@ -1,8 +1,10 @@
 export interface GlassRegistration {
   element: HTMLElement;
+  canvas: HTMLCanvasElement;
   variant: 'pill' | 'shell';
   radius: number;
   elevated: boolean;
+  frost: 'none' | 'subtle' | 'medium';
 }
 
 const activeGlassElements = new Set<GlassRegistration>();
