@@ -1,21 +1,12 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { isMobileGlassDevice, registerGlassElement } from '@/lib/glassRegistry';
 
 type GlassVariant = 'pill' | 'shell';
-type BackdropMode = 'canvas' | 'overlay';
 
 interface LiquidGlassProps {
   children: React.ReactNode;
   variant?: GlassVariant;
-  /**
-   * - 'canvas': element sits directly above the live WebGL liquid-chrome canvas (Hero pills & Shipped Index)
-   *   -> uses full welded Float32 7-wavelength WebGL optical refraction (0.0px drift on iOS/Android/Desktop).
-   * - 'overlay': element floats above real HTML cards & background across all sections (Navbar, MusicPlayer, Modals)
-   *   -> refracts real page DOM (including white project cards!) consistently in every section without hiding content.
-   */
-  backdrop?: BackdropMode;
   /** Override border radius in pixels. Defaults to pill (9999) or shell (24). */
   radius?: number;
   /** Deeper smoked crystal frost for overlay drawers/modals over dense text. */
@@ -34,10 +25,20 @@ interface SvgMapState {
   scaleB: number;
 }
 
+function isMobileBrowser(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  if (/Android|iPhone|iPad|iPod|Mobile|CriOS|FxiOS/i.test(ua)) return true;
+  return Boolean(window.matchMedia?.('(pointer: coarse)').matches && window.innerWidth < 1024);
+}
+
 /**
  * Generates an exact 1:1 aspect-accurate rounded-rect / capsule displacement map
  * using a C-infinity smooth EXPONENTIAL optical dome decay (`exp(-d / falloff)`).
- * Because there is NO hard bevel cutoff threshold, ZERO inner-box seam can ever appear.
+ * - ZERO hard cutoff boundary -> ZERO inner-box seam ("kotak di dalam glass")!
+ * - True inward lookup (`128 - nx`) -> ZERO edge cuts or out-of-bounds blue lines!
+ * - Evaluated 100% by Chrome's GPU compositor inside `backdrop-filter: url(#...)` ->
+ *   ZERO scroll drag/lag ("isi glass tidak ikut kescroll") across every section!
  */
 function buildSmoothExponentialMap(
   domW: number,
@@ -99,14 +100,14 @@ function buildSmoothExponentialMap(
           ny = py >= 0 ? 1 : -1;
         }
 
-        // Smooth C-infinity exponential dome decay + 1px anti-alias outer ramp (ZERO hard cutoff!)
+        // Smooth C-infinity exponential dome decay + 1px anti-alias outer ramp (ZERO cutoff seam!)
         const outerRamp = Math.min(1, d / Math.max(1.0, falloff * 0.14));
         const expDecay = Math.exp(-d / falloff);
         const strength = outerRamp * expDecay;
 
-        // Subtract (nx, ny) -> true inward optical sampling (never clips out-of-bounds)
-        rx = Math.max(8, Math.min(248, Math.round(128 - nx * strength * 114)));
-        gy = Math.max(8, Math.min(248, Math.round(128 - ny * strength * 114)));
+        // Subtract (nx, ny) -> strictly inward optical sampling
+        rx = Math.max(6, Math.min(250, Math.round(128 - nx * strength * 116)));
+        gy = Math.max(6, Math.min(250, Math.round(128 - ny * strength * 116)));
       }
 
       const idx = (y * width + x) * 4;
@@ -121,10 +122,18 @@ function buildSmoothExponentialMap(
   return canvas.toDataURL('image/png');
 }
 
+/**
+ * 100% Compositor-Native Real Liquid Glass:
+ * - ZERO welded JS canvases -> mathematically impossible for glass interior to drag on scroll!
+ * - Desktop Chromium: exact 1:1 ResizeObserver C-infinity exponential SVG refraction & RGB rim
+ *   dispersion via GPU `backdrop-filter: url(#...)` (refracts BOTH live liquid-chrome AND real
+ *   HTML cards identically across every single section!).
+ * - Mobile (iOS Safari / Android) & Desktop Safari/Firefox: 120Hz native CoreAnimation crystal
+ *   `backdrop-filter` + pure-GPU grazing Fresnel prismatic rim (zero stalls, zero drift).
+ */
 export default function LiquidGlass({
   children,
   variant = 'pill',
-  backdrop = 'canvas',
   radius,
   elevated = false,
   scrollable = false,
@@ -133,26 +142,18 @@ export default function LiquidGlass({
   onClick,
 }: LiquidGlassProps) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const rawId = useId();
   const filterId = `lg-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
-  const [isMobile, setIsMobile] = useState(false);
-  const [useDesktopSvgRefraction, setUseDesktopSvgRefraction] = useState(false);
+  const [useDesktopSvg, setUseDesktopSvg] = useState(false);
   const [svgMap, setSvgMap] = useState<SvgMapState | null>(null);
 
   const requestedRadius = radius ?? (variant === 'pill' ? 9999 : 24);
-  const isOverlay = backdrop === 'overlay';
 
-  // Detect Desktop vs Mobile cleanly:
-  // - Mobile (iOS Safari / Android): 100% native 120Hz GPU CoreAnimation crystal glass (zero drawImage Metal stalls!)
-  // - Desktop: full welded Float32 7-wavelength WebGL + exact 1:1 C-infinity SVG overlay refraction
   useEffect(() => {
-    const mobile = isMobileGlassDevice();
-    setIsMobile(mobile);
-
-    if (mobile || !isOverlay || elevated) {
-      setUseDesktopSvgRefraction(false);
+    const mobile = isMobileBrowser();
+    if (mobile || elevated) {
+      setUseDesktopSvg(false);
       return;
     }
 
@@ -161,28 +162,11 @@ export default function LiquidGlass({
       typeof CSS.supports === 'function' &&
       CSS.supports('backdrop-filter', 'url(#lg-test)');
 
-    setUseDesktopSvgRefraction(supportsSvg);
-  }, [isOverlay, elevated]);
+    setUseDesktopSvg(supportsSvg);
+  }, [elevated]);
 
-  // Register welded GPU WebGL canvas on Desktop ONLY (mobile skips drawImage completely for locked 60-120 FPS!)
   useEffect(() => {
-    if (isMobile) return;
-    const el = hostRef.current;
-    const canvas = canvasRef.current;
-    if (!el || !canvas) return;
-
-    return registerGlassElement({
-      element: el,
-      canvas,
-      variant,
-      radius: requestedRadius,
-      rimOnly: isOverlay,
-    });
-  }, [isMobile, variant, requestedRadius, isOverlay]);
-
-  // Measure exact 1:1 geometry for Desktop Chromium overlay SVG refraction (Navbar & MusicPlayer)
-  useEffect(() => {
-    if (!useDesktopSvgRefraction) {
+    if (!useDesktopSvg) {
       setSvgMap(null);
       return;
     }
@@ -205,8 +189,11 @@ export default function LiquidGlass({
       lastKey = key;
 
       const minDim = Math.min(w, h);
-      const falloffPx = variant === 'pill' ? Math.min(7.5, minDim * 0.17) : 11;
-      const maxScale = Math.min(variant === 'pill' ? 22 : 28, Math.max(8, Math.floor(minDim * 0.48)));
+      const falloffPx = variant === 'pill' ? Math.min(8.5, minDim * 0.19) : 13.5;
+      const maxScale = Math.min(
+        variant === 'pill' ? 24 : 34,
+        Math.max(10, Math.floor(minDim * 0.56)),
+      );
 
       const mapUrl = buildSmoothExponentialMap(w, h, effR, falloffPx);
       if (!mapUrl) return;
@@ -215,8 +202,8 @@ export default function LiquidGlass({
         mapUrl,
         radiusPx: effR,
         scaleR: maxScale,
-        scaleG: Number((maxScale * 0.74).toFixed(1)),
-        scaleB: Number((maxScale * 0.48).toFixed(1)),
+        scaleG: Number((maxScale * 0.72).toFixed(1)),
+        scaleB: Number((maxScale * 0.44).toFixed(1)),
       });
     };
 
@@ -232,60 +219,47 @@ export default function LiquidGlass({
       ro.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [useDesktopSvgRefraction, requestedRadius, variant]);
+  }, [useDesktopSvg, requestedRadius, variant]);
 
   const radiusCss = requestedRadius >= 999 ? '9999px' : `${requestedRadius}px`;
   const clipRadiusCss = svgMap ? `${svgMap.radiusPx}px` : radiusCss;
+  const hasDesktopSvg = useDesktopSvg && Boolean(svgMap?.mapUrl);
 
-  // Consistent crystal material across ALL sections:
-  // - Mobile: ultra-low-blur crystal CoreAnimation backdrop (zero fog, zero scroll lag, zero drawImage stall!)
-  // - Desktop overlay: 1:1 C-infinity SVG refraction (or native crystal fallback on Safari/Firefox)
-  const hasDesktopSvg = !isMobile && useDesktopSvgRefraction && Boolean(svgMap?.mapUrl);
-  const showBackdropLayer = isOverlay || isMobile;
-
-  const overlayBackdrop = elevated
+  const backdropValue = elevated
     ? 'blur(18px) saturate(170%) brightness(1.04)'
-    : isMobile
-      ? 'blur(4px) saturate(195%) brightness(1.09) contrast(1.05)'
-      : hasDesktopSvg
-        ? `url(#${filterId}) saturate(155%) brightness(1.06) contrast(1.03)`
-        : 'blur(7px) saturate(185%) brightness(1.06)';
+    : hasDesktopSvg
+      ? `url(#${filterId}) saturate(175%) brightness(1.07) contrast(1.04)`
+      : 'blur(4px) saturate(195%) brightness(1.09) contrast(1.05)';
 
-  const overlayTint = elevated
+  const bgTint = elevated
     ? 'rgba(5, 9, 20, 0.78)'
-    : isMobile
-      ? variant === 'shell'
-        ? 'rgba(6, 11, 24, 0.34)'
-        : 'rgba(6, 11, 24, 0.28)'
-      : 'rgba(6, 10, 22, 0.34)';
+    : variant === 'shell'
+      ? 'rgba(6, 10, 22, 0.34)'
+      : 'rgba(6, 10, 22, 0.28)';
 
   const outerShadow =
     variant === 'pill'
-      ? '0 16px 38px -12px rgba(2, 4, 12, 0.84)'
-      : '0 22px 56px -14px rgba(2, 4, 12, 0.86)';
+      ? '0 16px 40px -12px rgba(2, 4, 12, 0.86)'
+      : '0 24px 60px -14px rgba(2, 4, 12, 0.88)';
 
-  // Single razor-thin optical outer edge (mobile gets richer molded optical Fresnel bevel sheen since it skips WebGL canvas)
-  const rimShadow = isMobile
-    ? variant === 'pill'
+  const rimShadow =
+    variant === 'pill'
       ? [
-          'inset 0 1.25px 0 rgba(255, 255, 255, 0.88)',
-          'inset 0 4px 12px -4px rgba(215, 236, 255, 0.30)',
-          'inset 0 -1.25px 0 rgba(185, 222, 255, 0.50)',
-          'inset 0 -4px 10px -4px rgba(135, 198, 255, 0.22)',
-          'inset 1.25px 0 2px rgba(235, 246, 255, 0.32)',
-          'inset -1.25px 0 2px rgba(235, 246, 255, 0.28)',
+          'inset 0 1.25px 0 rgba(255, 255, 255, 0.86)',
+          'inset 0 4px 12px -4px rgba(215, 236, 255, 0.28)',
+          'inset 0 -1.25px 0 rgba(185, 222, 255, 0.48)',
+          'inset 0 -4px 10px -4px rgba(135, 198, 255, 0.20)',
+          'inset 1.25px 0 2px rgba(235, 246, 255, 0.30)',
+          'inset -1.25px 0 2px rgba(235, 246, 255, 0.26)',
         ].join(', ')
       : [
-          'inset 0 1.25px 0 rgba(255, 255, 255, 0.82)',
-          'inset 0 5px 16px -5px rgba(210, 232, 255, 0.24)',
-          'inset 0 -1.25px 0 rgba(180, 218, 255, 0.44)',
-          'inset 0 -5px 14px -5px rgba(130, 192, 255, 0.18)',
-          'inset 1.25px 0 2px rgba(230, 242, 255, 0.28)',
-          'inset -1.25px 0 2px rgba(230, 242, 255, 0.24)',
-        ].join(', ')
-    : variant === 'pill'
-      ? 'inset 0 1px 0 rgba(255, 255, 255, 0.76), inset 0 -1px 0 rgba(190, 220, 255, 0.34)'
-      : 'inset 0 1px 0 rgba(255, 255, 255, 0.70), inset 0 -1px 0 rgba(186, 216, 255, 0.30)';
+          'inset 0 1.25px 0 rgba(255, 255, 255, 0.80)',
+          'inset 0 5px 16px -5px rgba(210, 232, 255, 0.22)',
+          'inset 0 -1.25px 0 rgba(180, 218, 255, 0.42)',
+          'inset 0 -5px 14px -5px rgba(130, 192, 255, 0.16)',
+          'inset 1.25px 0 2px rgba(230, 242, 255, 0.26)',
+          'inset -1.25px 0 2px rgba(230, 242, 255, 0.22)',
+        ].join(', ');
 
   return (
     <>
@@ -309,7 +283,7 @@ export default function LiquidGlass({
               <feImage href={svgMap.mapUrl} preserveAspectRatio="none" result="bevelMap" />
               <feGaussianBlur
                 in="SourceGraphic"
-                stdDeviation="1.35"
+                stdDeviation={variant === 'pill' ? 0.95 : 1.05}
                 edgeMode="duplicate"
                 result="crystal"
               />
@@ -372,33 +346,21 @@ export default function LiquidGlass({
         style={{ borderRadius: radiusCss, boxShadow: outerShadow }}
         className={`relative ${className}`}
       >
-        {/* Layer 0: Consistent Real Optical Backdrop (120Hz native CoreAnimation on mobile; 1:1 SVG refraction on desktop overlays) */}
-        {showBackdropLayer && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-            style={{
-              borderRadius: radiusCss,
-              clipPath: hasDesktopSvg ? `inset(0px round ${clipRadiusCss})` : undefined,
-              backgroundColor: overlayTint,
-              backdropFilter: overlayBackdrop,
-              WebkitBackdropFilter: overlayBackdrop,
-            }}
-          />
-        )}
+        {/* Layer 0: 100% Compositor-Native Real Optical Glass (zero scroll lag on Desktop & Mobile!) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          style={{
+            borderRadius: radiusCss,
+            clipPath: hasDesktopSvg ? `inset(0px round ${clipRadiusCss})` : undefined,
+            backgroundColor: bgTint,
+            backdropFilter: backdropValue,
+            WebkitBackdropFilter: backdropValue,
+          }}
+        />
 
-        {/* Layer 1 (Desktop ONLY): Physically welded Float32 WebGL Optical Glass (skipped on mobile to eliminate Metal drawImage stalls) */}
-        {!isMobile && (
-          <canvas
-            ref={canvasRef}
-            aria-hidden="true"
-            style={{ borderRadius: radiusCss }}
-            className="pointer-events-none absolute inset-0 z-[1] h-full w-full"
-          />
-        )}
-
-        {/* Layer 1b (Mobile ONLY): Pure GPU grazing-angle prismatic Fresnel specular rim (0 JS, 120Hz native) */}
-        {isMobile && (
+        {/* Layer 1: Pure-GPU grazing Fresnel rim highlight (center 100% masked out, zero JS) */}
+        {!hasDesktopSvg && (
           <div
             aria-hidden="true"
             className="mobile-glass-prism-rim pointer-events-none absolute inset-0 z-[1]"
@@ -406,7 +368,7 @@ export default function LiquidGlass({
           />
         )}
 
-        {/* Layer 2: Foreground interactive UI clipped cleanly inside the curve */}
+        {/* Layer 2: Foreground UI clipped cleanly inside the curve */}
         <div
           style={{ borderRadius: radiusCss }}
           className={`relative z-10 ${scrollable ? 'overflow-y-auto' : 'overflow-hidden'} ${contentClassName}`}
@@ -414,7 +376,7 @@ export default function LiquidGlass({
           {children}
         </div>
 
-        {/* Layer 3: Single razor-clean outer optical hairline + top Fresnel specular glint */}
+        {/* Layer 3: Single crisp outer optical hairline + curved bevel Fresnel speculars */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-20"

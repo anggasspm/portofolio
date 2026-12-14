@@ -70,7 +70,6 @@ export default function MusicPlayer() {
     >
       <LiquidGlass
         variant={expanded ? 'shell' : 'pill'}
-        backdrop="overlay"
         radius={expanded ? 24 : 9999}
         elevated={expanded}
         className="w-full"
@@ -94,7 +93,7 @@ export default function MusicPlayer() {
               </a>
             </div>
 
-            <div className="relative h-[152px] overflow-hidden rounded-[12px] border border-white/12 bg-[#060a14]">
+            <div className="relative h-[80px] overflow-hidden rounded-[12px] bg-[#121212]">
               {!embedLoaded && (
                 <div className="absolute inset-0 flex items-center justify-center font-mono text-[11px] text-[#98abc7]">
                   Loading Spotify player…
@@ -104,12 +103,11 @@ export default function MusicPlayer() {
                 title="Tame Impala — The Less I Know The Better on Spotify"
                 src={SPOTIFY_EMBED_URL}
                 width="100%"
-                height="152"
+                height="80"
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 loading="lazy"
                 onLoad={() => setEmbedLoaded(true)}
-                style={{ colorScheme: 'dark' }}
-                className={`block h-full w-full border-0 transition-opacity duration-300 ${
+                className={`block h-[80px] w-full rounded-[12px] border-0 bg-transparent transition-opacity duration-300 ${
                   embedLoaded ? 'opacity-100' : 'opacity-0'
                 }`}
               />
