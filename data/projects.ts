@@ -11,11 +11,10 @@ export interface ProjectItem {
   title: string;
   subtitle: string;
   year: string;
-  stamp: string;
-  stampTilt: string;
-  plateCode: string;
-  plateCaption: string;
-  imagePath?: string;
+  badge: string;
+  urlLabel: string;
+  imagePath: string;
+  imageBg: string;
   summary: string;
   specs: ProjectSpec[];
   problem: string;
@@ -28,15 +27,14 @@ export interface ProjectItem {
 export const PROJECTS: ProjectItem[] = [
   {
     id: 'pulseguard',
-    fig: 'FIG. 01',
+    fig: '01',
     title: 'PulseGuard',
     subtitle: 'API Uptime Monitor & Dial-Time Anti-SSRF Sentinel',
     year: '2026',
-    stamp: 'DIAL-TIME ANTI-SSRF',
-    stampTilt: '-rotate-2',
-    plateCode: 'PLATE 01A',
-    plateCaption: 'Telemetry Console — P50/P95 Latency, 90-Day Uptime Bars & Webhook Log',
+    badge: 'Anti-SSRF',
+    urlLabel: 'pulseguard.local',
     imagePath: '/previews/pulseguard.jpg',
+    imageBg: '#FFFFFF',
     summary:
       'High-concurrency API health monitoring and TLS expiry platform powered by bounded Go worker pools with TCP dial-time DNS rebinding protection.',
     specs: [
@@ -58,15 +56,14 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'docaudit',
-    fig: 'FIG. 02',
+    fig: '02',
     title: 'DocAudit',
     subtitle: 'UU PDP Contract & SOP Risk Auditor with Hybrid RAG',
     year: '2026',
-    stamp: 'UU PDP · 24H TTL',
-    stampTilt: 'rotate-1',
-    plateCode: 'PLATE 02A',
-    plateCaption: 'Dual-Pane Audit Desk — Pre-Storage PII Redaction & Clause Citation Spotlight',
+    badge: 'UU PDP · 24h TTL',
+    urlLabel: 'docaudit.local',
     imagePath: '/previews/docaudit.jpg',
+    imageBg: '#FAFAF7',
     summary:
       'Privacy-first Indonesian legal contract and SOP analyzer that redacts sensitive PII before storage, retrieves clauses via Hybrid RAG (RRF), and purges files after 24 hours.',
     specs: [
@@ -88,15 +85,14 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'zeroupload',
-    fig: 'FIG. 03',
+    fig: '03',
     title: 'ZeroUpload',
     subtitle: '100% Browser-Local Rust WebAssembly Privacy & PDF Studio',
     year: '2026',
-    stamp: '0 BYTES UPLOADED',
-    stampTilt: '-rotate-1',
-    plateCode: 'PLATE 03A',
-    plateCaption: 'Local KTP Watermark Studio — Rust WASM Execution with Zero Outbound Network',
+    badge: '0 B Uploaded',
+    urlLabel: 'zeroupload.local',
     imagePath: '/previews/zeroupload.jpg',
+    imageBg: '#FAFAFA',
     summary:
       'Client-side document utility compiled from Rust to WebAssembly inside Web Workers for anti-misuse KTP watermarking, irreversible pixel redaction, EXIF removal, and local PDF tools.',
     specs: [
@@ -118,30 +114,30 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'gitbrief',
-    fig: 'FIG. 04',
+    fig: '04',
     title: 'GitBrief',
-    subtitle: 'AI GitHub Repository Mapper & Pull-Request Risk Intelligence',
+    subtitle: 'Git Commits, Repos & PRs Explained in Plain English',
     year: 'LIVE',
-    stamp: 'LIVE PRODUCTION',
-    stampTilt: 'rotate-2',
-    plateCode: 'PLATE 04A',
-    plateCaption: 'PR Risk Workbench — Diff Blast-Radius Scoring & Automated Architecture Brief',
+    badge: 'Live Prod',
+    urlLabel: 'gitbriefs.vercel.app',
+    imagePath: '/previews/gitbrief.png',
+    imageBg: '#F6F7F9',
     summary:
-      'Production web application that maps GitHub repository architecture and scores pull-request risk automatically to speed up onboarding and code review.',
+      'Multi-AI developer tool that turns any public GitHub repository, commit, or pull request URL into a structured plain-English explanation with risk scoring and breaking-change detection.',
     specs: [
       { key: 'STATUS', value: 'Live · gitbriefs.vercel.app' },
-      { key: 'INGESTION', value: 'GitHub REST / Diff Context Parser' },
-      { key: 'OUTPUT', value: 'Repo Architecture Map + PR Score' },
-      { key: 'RUNTIME', value: 'TypeScript · Next.js · Vercel' },
+      { key: 'AI ENGINE', value: 'Multi-AI Structured Explanation' },
+      { key: 'ANALYSIS', value: 'Risk Score + Breaking Changes' },
+      { key: 'STACK', value: 'Next.js · TypeScript · Vercel' },
     ],
     problem:
-      'Engineering teams burn hours tracing undocumented repository structures and spotting hidden regressions buried inside multi-file pull requests.',
+      'Reviewing unfamiliar GitHub repositories, dense commits, or sprawling pull requests slows down onboarding and makes breaking changes easy to overlook.',
     decisions: [
-      'Engineered a GitHub ingestion pipeline that structures repository trees, dependency manifests, and commit diffs into concise review briefs.',
-      'Added pull-request risk scoring to highlight configuration changes, sensitive auth paths, and potential breaking API drift.',
-      'Deployed live on Vercel with responsive streaming summaries and shareable architecture overviews.',
+      'Designed an instant single-input URL workflow supporting public GitHub repositories, individual commits, and pull requests.',
+      'Built a Multi-AI analysis layer that summarizes code diffs in plain English while flagging breaking changes and risk levels.',
+      'Deployed live on Vercel with a minimalist glass interface engineered for fast zero-friction developer lookups.',
     ],
-    stack: ['TypeScript', 'Next.js', 'GitHub API', 'LLM Pipelines', 'Vercel'],
+    stack: ['TypeScript', 'Next.js', 'Multi-AI', 'GitHub API', 'Vercel'],
     repoUrl: 'https://github.com/anggasspm',
     liveUrl: 'https://gitbriefs.vercel.app/',
   },

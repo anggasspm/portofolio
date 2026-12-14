@@ -31,12 +31,11 @@ export default function About() {
   return (
     <section
       id="about"
-      className="relative mx-auto max-w-[1080px] scroll-mt-24 px-4 py-20 sm:px-8 md:pl-24 lg:px-12"
+      className="relative mx-auto max-w-[1040px] scroll-mt-24 px-4 py-20 sm:px-8 md:px-24 xl:px-8"
     >
       <GlassReveal>
         <LiquidGlassCard className="rounded-[30px] p-7 sm:p-10 md:p-12" tilt={false}>
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            {/* Left Narrative */}
             <div className="lg:col-span-5">
               <div className="font-mono text-[11px] tracking-[0.22em] text-white/50 uppercase">
                 About Me
@@ -56,14 +55,13 @@ export default function About() {
               </p>
             </div>
 
-            {/* Right 3 Liquid Glass Experience Chips (v7o chip-about style) */}
             <div className="space-y-3.5 lg:col-span-7">
               {MILESTONES.map(({ Icon, period, title, org, note }) => (
                 <div
                   key={title}
-                  className="group flex items-start gap-4 rounded-[20px] border border-white/14 bg-white/[0.045] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-white/30 hover:bg-white/[0.08] sm:p-5"
+                  className="group flex items-start gap-4 rounded-[20px] border border-white/16 bg-white/[0.05] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-300 hover:-translate-y-1 hover:border-white/35 hover:bg-white/[0.09] sm:p-5"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-white/20 bg-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-white/22 bg-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
                     <Icon className="h-4 w-4" style={{ color: 'var(--accent-1)' }} />
                   </div>
                   <div className="min-w-0 flex-1">

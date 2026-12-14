@@ -109,7 +109,7 @@ export default function Skills() {
   return (
     <section
       id="skills"
-      className="relative mx-auto max-w-[1080px] scroll-mt-24 px-4 py-20 sm:px-8 md:pl-24 lg:px-12"
+      className="relative mx-auto max-w-[1040px] scroll-mt-24 px-4 py-20 sm:px-8 md:px-24 xl:px-8"
     >
       <GlassReveal className="mb-12 text-center">
         <div className="font-mono text-[11px] tracking-[0.22em] text-white/50 uppercase">
@@ -120,40 +120,37 @@ export default function Skills() {
         </h2>
       </GlassReveal>
 
-      {/* v7o-inspired 4-column Liquid Glass Language & Tool Grid */}
       <div ref={gridRef} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {STACK_CARDS.map(({ name, role, level, pct, tone, Icon }, idx) => (
           <GlassReveal key={name} delayMs={idx * 55} yOffset={22}>
             <LiquidGlassCard className="group rounded-[22px] p-4">
-              {/* Subtle tinted ambient corner aura */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -left-8 -top-12 h-24 w-24 rounded-full opacity-20 blur-2xl transition-opacity duration-300 group-hover:opacity-35"
+                className="pointer-events-none absolute -left-8 -top-12 h-24 w-24 rounded-full opacity-25 blur-2xl transition-opacity duration-300 group-hover:opacity-45"
                 style={{ backgroundColor: tone }}
               />
 
               <div className="relative z-10 flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-white/18 bg-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-white/22 bg-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
                     <Icon className="h-4 w-4" style={{ color: tone }} />
                   </div>
                   <div className="min-w-0">
                     <div className="truncate text-[14.5px] font-normal text-white">{name}</div>
-                    <div className="truncate font-mono text-[10px] text-white/50">{role}</div>
+                    <div className="truncate font-mono text-[10px] text-white/55">{role}</div>
                   </div>
                 </div>
-                <span className="shrink-0 font-mono text-[10.5px] text-white/55 tabular-nums">
+                <span className="shrink-0 font-mono text-[10.5px] text-white/60 tabular-nums">
                   {level}
                 </span>
               </div>
 
-              {/* Liquid luminous progress track */}
-              <div className="relative z-10 mt-5 h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
+              <div className="relative z-10 mt-5 h-1 w-full overflow-hidden rounded-full bg-white/[0.1]">
                 <div
                   className="h-full rounded-full transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
                   style={{
                     width: filled ? `${pct}%` : '0%',
-                    transitionDelay: `${idx * 65 + 120}ms`,
+                    transitionDelay: `${idx * 60 + 120}ms`,
                     background: `linear-gradient(90deg, var(--accent-1), ${tone})`,
                     boxShadow: `0 0 14px ${tone}66`,
                   }}

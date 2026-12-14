@@ -1,13 +1,30 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, Moon, Sparkles } from 'lucide-react';
+import { NAV_SECTIONS, type SectionId, travelToSection } from '@/lib/navigation';
 
 export default function Navbar() {
   const [theme, setTheme] = useState<'vivid' | 'mono'>('vivid');
+  const [activeId, setActiveId] = useState<SectionId>('home');
   const [timeStr, setTimeStr] = useState('');
   const [glint, setGlint] = useState({ x: 0, y: 0, active: false });
+  const [lensStyle, setLensStyle] = useState<React.CSSProperties>({ opacity: 0 });
+
   const barRef = useRef<HTMLDivElement>(null);
+  const navRowRef = useRef<HTMLDivElement>(null);
+
+  const measureLens = useCallback((id: SectionId) => {
+    const row = navRowRef.current;
+    if (!row) return;
+    const btn = row.querySelector(`[data-top-nav="${id}"]`) as HTMLElement | null;
+    if (!btn) return;
+    setLensStyle({
+      opacity: 1,
+      width: `${btn.offsetWidth}px`,
+      transform: `translate3d(${btn.offsetLeft}px, 0, 0)`,
+    });
+  }, []);
 
   useEffect(() => {
     const saved = window.localStorage.getItem('anggas-glass-theme');
@@ -30,15 +47,35 @@ export default function Navbar() {
       }
     };
     updateClock();
-    const id = setInterval(updateClock, 30_000);
-    return () => clearInterval(id);
+    const clockId = setInterval(updateClock, 30_000);
+
+    const onActive = (e: Event) => {
+      const id = (e as CustomEvent<SectionId>).detail;
+      if (id) setActiveId(id);
+    };
+    window.addEventListener('anggas:active-section', onActive);
+
+    return () => {
+      clearInterval(clockId);
+      window.removeEventListener('anggas:active-section', onActive);
+    };
   }, []);
+
+  useEffect(() => {
+    measureLens(activeId);
+    const onResize = () => measureLens(activeId);
+    window.addEventListener('resize', onResize);
+    const t = setTimeout(() => measureLens(activeId), 140);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      clearTimeout(t);
+    };
+  }, [activeId, measureLens]);
 
   const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
     const next = theme === 'vivid' ? 'mono' : 'vivid';
     const rect = e.currentTarget.getBoundingClientRect();
 
-    // Radial liquid bloom shockwave expanding from exact click point (v7o signature)
     document.querySelector('.theme-bloom-wave')?.remove();
     const wave = document.createElement('div');
     wave.className = 'theme-bloom-wave';
@@ -53,7 +90,7 @@ export default function Navbar() {
     try {
       window.localStorage.setItem('anggas-glass-theme', next);
     } catch {
-      // ignore storage errors
+      // ignore storage failure
     }
   };
 
@@ -74,22 +111,26 @@ export default function Navbar() {
         ref={barRef}
         onMouseMove={handleMove}
         onMouseLeave={() => setGlint((p) => ({ ...p, active: false }))}
-        className="liquid-nav-bar pointer-events-auto flex w-full max-w-[780px] items-center justify-between gap-2 overflow-hidden px-2.5 py-1.5 sm:px-3"
+        className="liquid-nav-bar pointer-events-auto flex w-full max-w-[820px] items-center justify-between gap-2 overflow-hidden px-2 py-1.5 sm:px-2.5"
       >
-        {/* Cursor-tracking specular glass refraction hotspot */}
+        {/* Cursor-tracking specular light refraction */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300"
           style={{
             opacity: glint.active ? 1 : 0,
-            background: `radial-gradient(170px circle at ${glint.x}px ${glint.y}px, rgba(255, 246, 238, 0.34), transparent 68%)`,
+            background: `radial-gradient(190px circle at ${glint.x}px ${glint.y}px, rgba(255, 250, 245, 0.42), transparent 68%)`,
           }}
         />
 
-        {/* Brand Identity */}
+        {/* Brand */}
         <a
           href="#home"
-          className="relative z-10 flex items-center gap-2.5 rounded-full px-2.5 py-1.5 text-[14px] font-light tracking-[0.02em] text-white"
+          onClick={(e) => {
+            e.preventDefault();
+            travelToSection('home');
+          }}
+          className="relative z-10 flex shrink-0 items-center gap-2 rounded-full pl-2.5 pr-1.5 py-1 text-[13.5px] font-light tracking-[0.01em] text-white"
         >
           <span
             className="h-2 w-2 rounded-full"
@@ -99,56 +140,65 @@ export default function Navbar() {
             }}
           />
           <span className="font-normal">
-            anggas<span className="opacity-50">.dev</span>
+            anggas<span className="hidden opacity-50 sm:inline">.dev</span>
           </span>
           {timeStr && (
-            <span className="hidden border-l border-white/15 pl-2.5 font-mono text-[10.5px] text-white/55 tabular-nums sm:inline">
+            <span className="hidden border-l border-white/15 pl-2 font-mono text-[10px] text-white/55 tabular-nums lg:inline">
               {timeStr}
             </span>
           )}
         </a>
 
-        {/* Quick Section Text Links (Desktop) */}
-        <nav aria-label="Quick navigation" className="relative z-10 hidden items-center gap-1 lg:flex">
-          {[
-            { id: 'home', label: 'Home' },
-            { id: 'projects', label: 'Projects' },
-            { id: 'about', label: 'About' },
-            { id: 'skills', label: 'Stack' },
-            { id: 'contact', label: 'Contact' },
-          ].map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                window.dispatchEvent(new CustomEvent('anggas:travel', { detail: item.id }));
-              }}
-              className="rounded-full px-3 py-1 text-[12.5px] font-light text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-            >
-              {item.label}
-            </a>
-          ))}
+        {/* Responsive Center Navigation with Sliding Liquid Crystal Lens */}
+        <nav
+          aria-label="Primary navigation"
+          className="relative z-10 min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] sm:flex-none"
+        >
+          <div ref={navRowRef} className="relative mx-auto flex w-fit items-center gap-0.5 p-0.5">
+            <span aria-hidden="true" style={lensStyle} className="nav-top-lens z-0" />
+
+            {NAV_SECTIONS.map((item) => {
+              const isCurrent = activeId === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  data-top-nav={item.id}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    travelToSection(item.id);
+                  }}
+                  className={`relative z-10 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] transition-colors sm:px-3.5 sm:text-[12.5px] ${
+                    isCurrent
+                      ? 'font-normal text-white'
+                      : 'font-light text-white/65 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </div>
         </nav>
 
-        {/* Right Liquid Glass Controls: Theme Bloom Switch + CV Download */}
-        <div className="relative z-10 flex items-center gap-1.5">
+        {/* Right Controls: Theme Bloom + CV */}
+        <div className="relative z-10 flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label="Toggle atmospheric glass theme"
+            aria-label="Toggle atmospheric liquid glass theme"
             title={theme === 'vivid' ? 'Switch to Obsidian Crystal' : 'Switch to Crimson Velvet'}
-            className="glass-shimmer inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3 text-[11.5px] font-light text-white/90 transition-all hover:border-white/35 hover:bg-white/[0.14] active:scale-[0.95]"
+            className="glass-shimmer inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/[0.1] px-2.5 text-[11.5px] font-light text-white transition-all hover:border-white/45 hover:bg-white/[0.18] active:scale-[0.95] sm:px-3"
           >
             {theme === 'vivid' ? (
               <>
                 <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--accent-1)' }} />
-                <span className="hidden sm:inline">Crimson</span>
+                <span className="hidden md:inline">Crimson</span>
               </>
             ) : (
               <>
-                <Moon className="h-3.5 w-3.5 text-white/85" />
-                <span className="hidden sm:inline">Obsidian</span>
+                <Moon className="h-3.5 w-3.5 text-white/90" />
+                <span className="hidden md:inline">Obsidian</span>
               </>
             )}
           </button>
@@ -156,7 +206,7 @@ export default function Navbar() {
           <a
             href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`}
             download="CV_Anggas_FullStackDev.pdf"
-            className="glass-shimmer inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 px-3.5 font-mono text-[11px] font-medium text-[#0c0607] transition-transform hover:scale-[1.03] active:scale-[0.96]"
+            className="glass-shimmer inline-flex h-8 items-center gap-1 rounded-full border border-white/30 px-3 font-mono text-[11px] font-medium text-[#0c0607] transition-transform hover:scale-[1.03] active:scale-[0.96]"
             style={{
               background: 'linear-gradient(135deg, var(--accent-1), var(--accent-2))',
               boxShadow: '0 6px 20px -6px var(--accent-glow)',
