@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { getRegisteredGlassElements } from '@/lib/glassRegistry';
+import { getRegisteredGlassElements, isMobileGlassDevice } from '@/lib/glassRegistry';
 
 /**
  * 3-Step Single-Context Hardware WebGL1 Molten Liquid-Chrome + Welded Float32 Liquid Glass Engine:
@@ -284,9 +284,11 @@ export default function KineticLightBackdrop() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const isMobile = isMobileGlassDevice();
+
     const gl = canvas.getContext('webgl', {
-      alpha: true,
-      premultipliedAlpha: true,
+      alpha: !isMobile,
+      premultipliedAlpha: !isMobile,
       antialias: false,
       depth: false,
       stencil: false,
@@ -325,9 +327,9 @@ export default function KineticLightBackdrop() {
     };
 
     const fluidProg = link(VERTEX_SHADER, FLUID_FRAGMENT_SHADER);
-    const glassProg = link(VERTEX_SHADER, GLASS_ELEMENT_SHADER);
-    const blitProg = link(VERTEX_SHADER, BLIT_FRAGMENT_SHADER);
-    if (!fluidProg || !glassProg || !blitProg) return;
+    const glassProg = isMobile ? null : link(VERTEX_SHADER, GLASS_ELEMENT_SHADER);
+    const blitProg = isMobile ? null : link(VERTEX_SHADER, BLIT_FRAGMENT_SHADER);
+    if (!fluidProg || (!isMobile && (!glassProg || !blitProg))) return;
 
     const quadBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
@@ -341,28 +343,32 @@ export default function KineticLightBackdrop() {
     const fluidRes = gl.getUniformLocation(fluidProg, 'uRes');
     const fluidTime = gl.getUniformLocation(fluidProg, 'uTime');
 
-    const glassPos = gl.getAttribLocation(glassProg, 'aPos');
-    const glassTex = gl.getUniformLocation(glassProg, 'uSceneTex');
-    const glassSceneRes = gl.getUniformLocation(glassProg, 'uSceneRes');
-    const glassVpOrigin = gl.getUniformLocation(glassProg, 'uVpOrigin');
-    const glassBoxSize = gl.getUniformLocation(glassProg, 'uBoxSize');
-    const glassSceneRect = gl.getUniformLocation(glassProg, 'uBoxSceneRect');
-    const glassMeta = gl.getUniformLocation(glassProg, 'uBoxMeta');
-    const glassRimOnly = gl.getUniformLocation(glassProg, 'uRimOnly');
+    const glassPos = glassProg ? gl.getAttribLocation(glassProg, 'aPos') : -1;
+    const glassTex = glassProg ? gl.getUniformLocation(glassProg, 'uSceneTex') : null;
+    const glassSceneRes = glassProg ? gl.getUniformLocation(glassProg, 'uSceneRes') : null;
+    const glassVpOrigin = glassProg ? gl.getUniformLocation(glassProg, 'uVpOrigin') : null;
+    const glassBoxSize = glassProg ? gl.getUniformLocation(glassProg, 'uBoxSize') : null;
+    const glassSceneRect = glassProg ? gl.getUniformLocation(glassProg, 'uBoxSceneRect') : null;
+    const glassMeta = glassProg ? gl.getUniformLocation(glassProg, 'uBoxMeta') : null;
+    const glassRimOnly = glassProg ? gl.getUniformLocation(glassProg, 'uRimOnly') : null;
 
-    const blitPos = gl.getAttribLocation(blitProg, 'aPos');
-    const blitTex = gl.getUniformLocation(blitProg, 'uSceneTex');
-    const blitRes = gl.getUniformLocation(blitProg, 'uRes');
+    const blitPos = blitProg ? gl.getAttribLocation(blitProg, 'aPos') : -1;
+    const blitTex = blitProg ? gl.getUniformLocation(blitProg, 'uSceneTex') : null;
+    const blitRes = blitProg ? gl.getUniformLocation(blitProg, 'uRes') : null;
 
-    const sceneTex = gl.createTexture();
-    const fbo = gl.createFramebuffer();
-    if (!sceneTex || !fbo) return;
+    // Desktop-only offscreen FBO + texture for Pass 1 -> Pass 2 -> Pass 3
+    // Mobile runs ultra-lightweight direct single-pass fluid with ZERO FBO & ZERO drawImage stalls!
+    const sceneTex = isMobile ? null : gl.createTexture();
+    const fbo = isMobile ? null : gl.createFramebuffer();
+    if (!isMobile && (!sceneTex || !fbo)) return;
 
-    gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (sceneTex) {
+      gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
 
     let pixelScale = 1;
     let fluidW = 320;
@@ -370,8 +376,24 @@ export default function KineticLightBackdrop() {
     let lastCssW = 0;
     let lastCssH = 0;
 
-    // Always sync backing buffer strictly to the canvas's ACTUAL rendered DOM rect (immune to iOS Safari toolbar bugs!)
-    const syncBackingSize = (cRect: DOMRect) => {
+    // Mobile: lock buffer to stable orientation width/height so iOS Safari URL bar slide NEVER reallocates WebGL!
+    const syncMobileSize = () => {
+      const cssW = Math.max(320, Math.round(window.innerWidth));
+      // Use screen/large height once per orientation so toolbar show/hide causes ZERO texture churn
+      const cssH = Math.max(480, Math.round(Math.max(window.innerHeight, canvas.clientHeight || 0)));
+      if (cssW === lastCssW && Math.abs(cssH - lastCssH) < 160) return;
+      lastCssW = cssW;
+      lastCssH = cssH;
+
+      // 0.62x smooth scale upscaled by mobile GPU -> silky organic liquid chrome at locked 60 FPS!
+      const mobileScale = 0.62;
+      canvas.width = Math.max(220, Math.round(cssW * mobileScale));
+      canvas.height = Math.max(320, Math.round(cssH * mobileScale));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+
+    // Desktop: always sync backing buffer strictly to actual rendered DOM rect
+    const syncDesktopSize = (cRect: DOMRect) => {
       const cssW = Math.max(1, Math.round(cRect.width));
       const cssH = Math.max(1, Math.round(cRect.height));
       if (cssW === lastCssW && cssH === lastCssH) return;
@@ -379,16 +401,13 @@ export default function KineticLightBackdrop() {
       lastCssH = cssH;
 
       const dpr = window.devicePixelRatio || 1;
-      const isCompact = cssW < 768;
-      // Sharp Retina glass rendering on iOS/Android (up to 1.5x) & silky 1.15x on desktop
-      pixelScale = Math.min(dpr, isCompact ? 1.5 : 1.15);
+      pixelScale = Math.min(dpr, 1.15);
 
       const w = Math.max(320, Math.round(cssW * pixelScale));
       const h = Math.max(240, Math.round(cssH * pixelScale));
       canvas.width = w;
       canvas.height = h;
 
-      // Pass 1 molten fluid renders at 0.72x then GPU bilinear-upscales cleanly -> locked 60 FPS!
       fluidW = Math.max(256, Math.round(w * 0.72));
       fluidH = Math.max(192, Math.round(h * 0.72));
 
@@ -400,10 +419,26 @@ export default function KineticLightBackdrop() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     };
 
+    if (isMobile) {
+      syncMobileSize();
+      gl.useProgram(fluidProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.enableVertexAttribArray(fluidPos);
+      gl.vertexAttribPointer(fluidPos, 2, gl.FLOAT, false, 0, 0);
+    }
+
     const drawScene = (elapsedTime: number) => {
+      // MOBILE ULTRA-FAST PATH: single drawArrays, ZERO FBO, ZERO DOM reads, ZERO drawImage GPU stalls -> locked 60fps!
+      if (isMobile) {
+        gl.uniform2f(fluidRes, canvas.width, canvas.height);
+        gl.uniform1f(fluidTime, elapsedTime);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        return;
+      }
+
       const cRect = canvas.getBoundingClientRect();
       if (cRect.width < 16 || cRect.height < 16) return;
-      syncBackingSize(cRect);
+      syncDesktopSize(cRect);
 
       const sx = canvas.width / cRect.width;
       const sy = canvas.height / cRect.height;
@@ -424,97 +459,99 @@ export default function KineticLightBackdrop() {
       // -----------------------------------------------------------------
       // PASS 2: Render & blit each visible LiquidGlass into its own welded child <canvas>
       // -----------------------------------------------------------------
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.useProgram(glassProg);
-      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-      gl.enableVertexAttribArray(glassPos);
-      gl.vertexAttribPointer(glassPos, 2, gl.FLOAT, false, 0, 0);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-      gl.uniform1i(glassTex, 0);
-      gl.uniform2f(glassSceneRes, canvas.width, canvas.height);
+      if (glassProg) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.useProgram(glassProg);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.enableVertexAttribArray(glassPos);
+        gl.vertexAttribPointer(glassPos, 2, gl.FLOAT, false, 0, 0);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+        gl.uniform1i(glassTex, 0);
+        gl.uniform2f(glassSceneRes, canvas.width, canvas.height);
 
-      gl.enable(gl.SCISSOR_TEST);
-      gl.clearColor(0, 0, 0, 0);
+        gl.enable(gl.SCISSOR_TEST);
+        gl.clearColor(0, 0, 0, 0);
 
-      getRegisteredGlassElements().forEach((entry) => {
-        const r = entry.element.getBoundingClientRect();
-        if (r.width < 8 || r.height < 8) return;
-        if (
-          r.bottom < cRect.top - 8 ||
-          r.top > cRect.bottom + 8 ||
-          r.right < cRect.left - 8 ||
-          r.left > cRect.right + 8
-        ) {
-          return;
-        }
+        getRegisteredGlassElements().forEach((entry) => {
+          const r = entry.element.getBoundingClientRect();
+          if (r.width < 8 || r.height < 8) return;
+          if (
+            r.bottom < cRect.top - 8 ||
+            r.top > cRect.bottom + 8 ||
+            r.right < cRect.left - 8 ||
+            r.left > cRect.right + 8
+          ) {
+            return;
+          }
 
-        const dstW = Math.max(8, Math.min(canvas.width, Math.round(r.width * sx)));
-        const dstH = Math.max(8, Math.min(canvas.height, Math.round(r.height * sy)));
+          const dstW = Math.max(8, Math.min(canvas.width, Math.round(r.width * sx)));
+          const dstH = Math.max(8, Math.min(canvas.height, Math.round(r.height * sy)));
 
-        const targetCanvas = entry.canvas;
-        if (targetCanvas.width !== dstW || targetCanvas.height !== dstH) {
-          targetCanvas.width = dstW;
-          targetCanvas.height = dstH;
-        }
+          const targetCanvas = entry.canvas;
+          if (targetCanvas.width !== dstW || targetCanvas.height !== dstH) {
+            targetCanvas.width = dstW;
+            targetCanvas.height = dstH;
+          }
 
-        const ctx2d = targetCanvas.getContext('2d');
-        if (!ctx2d) return;
+          const ctx2d = targetCanvas.getContext('2d');
+          if (!ctx2d) return;
 
-        // Draw into top-left of WebGL buffer -> Canvas2D drawImage reads cleanly from (0, 0, dstW, dstH)
-        const vpY = canvas.height - dstH;
-        gl.scissor(0, vpY, dstW, dstH);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.viewport(0, vpY, dstW, dstH);
+          const vpY = canvas.height - dstH;
+          gl.scissor(0, vpY, dstW, dstH);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.viewport(0, vpY, dstW, dstH);
 
-        const uvLeft = (r.left - cRect.left) / cRect.width;
-        const uvBottom = (cRect.bottom - r.bottom) / cRect.height;
-        const uvW = r.width / cRect.width;
-        const uvH = r.height / cRect.height;
+          const uvLeft = (r.left - cRect.left) / cRect.width;
+          const uvBottom = (cRect.bottom - r.bottom) / cRect.height;
+          const uvW = r.width / cRect.width;
+          const uvH = r.height / cRect.height;
 
-        const minDimCss = Math.min(r.width, r.height);
-        const effRadiusCss = Math.min(entry.radius, minDimCss * 0.5);
-        const bevelCss =
-          entry.variant === 'pill'
-            ? Math.min(16, minDimCss * 0.36)
-            : Math.min(28, minDimCss * 0.20);
+          const minDimCss = Math.min(r.width, r.height);
+          const effRadiusCss = Math.min(entry.radius, minDimCss * 0.5);
+          const bevelCss =
+            entry.variant === 'pill'
+              ? Math.min(16, minDimCss * 0.36)
+              : Math.min(28, minDimCss * 0.20);
 
-        const rimOnly = entry.rimOnly ? 1.0 : 0.0;
+          const rimOnly = entry.rimOnly ? 1.0 : 0.0;
 
-        gl.uniform2f(glassVpOrigin, 0, vpY);
-        gl.uniform2f(glassBoxSize, dstW, dstH);
-        gl.uniform4f(glassSceneRect, uvLeft, uvBottom, uvW, uvH);
-        gl.uniform4f(
-          glassMeta,
-          effRadiusCss * sy,
-          bevelCss * sy,
-          entry.variant === 'shell' ? 1.0 : 0.0,
-          pixelScale,
-        );
-        gl.uniform1f(glassRimOnly, rimOnly);
+          gl.uniform2f(glassVpOrigin, 0, vpY);
+          gl.uniform2f(glassBoxSize, dstW, dstH);
+          gl.uniform4f(glassSceneRect, uvLeft, uvBottom, uvW, uvH);
+          gl.uniform4f(
+            glassMeta,
+            effRadiusCss * sy,
+            bevelCss * sy,
+            entry.variant === 'shell' ? 1.0 : 0.0,
+            pixelScale,
+          );
+          gl.uniform1f(glassRimOnly, rimOnly);
 
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-        // GPU-to-GPU blit into element's physically welded child canvas
-        ctx2d.clearRect(0, 0, dstW, dstH);
-        ctx2d.drawImage(canvas, 0, 0, dstW, dstH, 0, 0, dstW, dstH);
-      });
+          ctx2d.clearRect(0, 0, dstW, dstH);
+          ctx2d.drawImage(canvas, 0, 0, dstW, dstH, 0, 0, dstW, dstH);
+        });
 
-      gl.disable(gl.SCISSOR_TEST);
+        gl.disable(gl.SCISSOR_TEST);
+      }
 
       // -----------------------------------------------------------------
       // PASS 3: Blit clean seamless liquid-chrome background fullscreen
       // -----------------------------------------------------------------
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.useProgram(blitProg);
-      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-      gl.enableVertexAttribArray(blitPos);
-      gl.vertexAttribPointer(blitPos, 2, gl.FLOAT, false, 0, 0);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-      gl.uniform1i(blitTex, 0);
-      gl.uniform2f(blitRes, canvas.width, canvas.height);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      if (blitProg) {
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(blitProg);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.enableVertexAttribArray(blitPos);
+        gl.vertexAttribPointer(blitPos, 2, gl.FLOAT, false, 0, 0);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+        gl.uniform1i(blitTex, 0);
+        gl.uniform2f(blitRes, canvas.width, canvas.height);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
     };
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -534,34 +571,43 @@ export default function KineticLightBackdrop() {
       }
     };
 
-    const onViewportChange = () => drawScene(elapsed);
+    const onOrientationOrResize = () => {
+      if (isMobile) {
+        syncMobileSize();
+      }
+      drawScene(elapsed);
+    };
 
     drawScene(elapsed);
 
-    window.addEventListener('resize', onViewportChange);
-    window.visualViewport?.addEventListener('resize', onViewportChange);
-    window.visualViewport?.addEventListener('scroll', onViewportChange);
+    window.addEventListener('resize', onOrientationOrResize);
+    if (!isMobile) {
+      window.visualViewport?.addEventListener('resize', onOrientationOrResize);
+      window.visualViewport?.addEventListener('scroll', onOrientationOrResize);
+    }
 
     if (reducedMotion) {
-      window.addEventListener('scroll', onViewportChange, { passive: true });
+      window.addEventListener('scroll', onOrientationOrResize, { passive: true });
     } else {
       raf = window.requestAnimationFrame(renderFrame);
     }
 
     return () => {
-      window.removeEventListener('resize', onViewportChange);
-      window.visualViewport?.removeEventListener('resize', onViewportChange);
-      window.visualViewport?.removeEventListener('scroll', onViewportChange);
+      window.removeEventListener('resize', onOrientationOrResize);
+      if (!isMobile) {
+        window.visualViewport?.removeEventListener('resize', onOrientationOrResize);
+        window.visualViewport?.removeEventListener('scroll', onOrientationOrResize);
+      }
       if (reducedMotion) {
-        window.removeEventListener('scroll', onViewportChange);
+        window.removeEventListener('scroll', onOrientationOrResize);
       }
       if (raf) window.cancelAnimationFrame(raf);
-      gl.deleteFramebuffer(fbo);
-      gl.deleteTexture(sceneTex);
+      if (fbo) gl.deleteFramebuffer(fbo);
+      if (sceneTex) gl.deleteTexture(sceneTex);
       gl.deleteBuffer(quadBuf);
       gl.deleteProgram(fluidProg);
-      gl.deleteProgram(glassProg);
-      gl.deleteProgram(blitProg);
+      if (glassProg) gl.deleteProgram(glassProg);
+      if (blitProg) gl.deleteProgram(blitProg);
     };
   }, []);
 
@@ -569,7 +615,7 @@ export default function KineticLightBackdrop() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full bg-[#04070f]"
+      className="pointer-events-none fixed left-0 top-0 z-0 h-[100lvh] w-full bg-[#04070f]"
     />
   );
 }

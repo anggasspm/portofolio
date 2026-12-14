@@ -50,6 +50,7 @@ function CurrentsCoverArt({ size = 40, circular = true }: { size?: number; circu
 export default function MusicPlayer() {
   const [expanded, setExpanded] = useState(false);
   const [hasMountedEmbed, setHasMountedEmbed] = useState(false);
+  const [embedLoaded, setEmbedLoaded] = useState(false);
 
   const togglePlayer = () => {
     setExpanded((prev) => {
@@ -93,7 +94,12 @@ export default function MusicPlayer() {
               </a>
             </div>
 
-            <div className="overflow-hidden rounded-[12px] border border-white/12 bg-[#060a14]">
+            <div className="relative h-[152px] overflow-hidden rounded-[12px] border border-white/12 bg-[#060a14]">
+              {!embedLoaded && (
+                <div className="absolute inset-0 flex items-center justify-center font-mono text-[11px] text-[#98abc7]">
+                  Loading Spotify player…
+                </div>
+              )}
               <iframe
                 title="Tame Impala — The Less I Know The Better on Spotify"
                 src={SPOTIFY_EMBED_URL}
@@ -101,7 +107,11 @@ export default function MusicPlayer() {
                 height="152"
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 loading="lazy"
-                className="block w-full border-0"
+                onLoad={() => setEmbedLoaded(true)}
+                style={{ colorScheme: 'dark' }}
+                className={`block h-full w-full border-0 transition-opacity duration-300 ${
+                  embedLoaded ? 'opacity-100' : 'opacity-0'
+                }`}
               />
             </div>
           </div>

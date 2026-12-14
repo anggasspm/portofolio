@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { registerGlassElement } from '@/lib/glassRegistry';
+import { isMobileGlassDevice, registerGlassElement } from '@/lib/glassRegistry';
 
 type GlassVariant = 'pill' | 'shell';
 type BackdropMode = 'canvas' | 'overlay';
@@ -137,35 +137,36 @@ export default function LiquidGlass({
   const rawId = useId();
   const filterId = `lg-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
+  const [isMobile, setIsMobile] = useState(false);
   const [useDesktopSvgRefraction, setUseDesktopSvgRefraction] = useState(false);
   const [svgMap, setSvgMap] = useState<SvgMapState | null>(null);
 
   const requestedRadius = radius ?? (variant === 'pill' ? 9999 : 24);
   const isOverlay = backdrop === 'overlay';
 
-  // Detect Desktop Chromium ONLY for live DOM+Canvas optical SVG refraction on floating overlays.
-  // Mobile browsers (iOS Safari + Android Chrome) stay strictly on native GPU backdrop-filter + welded WebGL rim.
+  // Detect Desktop vs Mobile cleanly:
+  // - Mobile (iOS Safari / Android): 100% native 120Hz GPU CoreAnimation crystal glass (zero drawImage Metal stalls!)
+  // - Desktop: full welded Float32 7-wavelength WebGL + exact 1:1 C-infinity SVG overlay refraction
   useEffect(() => {
-    if (!isOverlay || elevated) {
+    const mobile = isMobileGlassDevice();
+    setIsMobile(mobile);
+
+    if (mobile || !isOverlay || elevated) {
       setUseDesktopSvgRefraction(false);
       return;
     }
-    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
-    const isMobileUa = /Android|iPhone|iPad|iPod|Mobile|CriOS|FxiOS/i.test(ua);
-    const hasTouch =
-      typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+
     const supportsSvg =
       typeof CSS !== 'undefined' &&
       typeof CSS.supports === 'function' &&
       CSS.supports('backdrop-filter', 'url(#lg-test)');
 
-    setUseDesktopSvgRefraction(!isMobileUa && !hasTouch && supportsSvg);
+    setUseDesktopSvgRefraction(supportsSvg);
   }, [isOverlay, elevated]);
 
-  // Register welded GPU WebGL canvas:
-  // - backdrop='canvas': full Float32 7-wavelength optical crystal glass
-  // - backdrop='overlay': translucent rim-only Fresnel & chromatic gleam (center alpha=0 so real HTML cards show cleanly!)
+  // Register welded GPU WebGL canvas on Desktop ONLY (mobile skips drawImage completely for locked 60-120 FPS!)
   useEffect(() => {
+    if (isMobile) return;
     const el = hostRef.current;
     const canvas = canvasRef.current;
     if (!el || !canvas) return;
@@ -177,7 +178,7 @@ export default function LiquidGlass({
       radius: requestedRadius,
       rimOnly: isOverlay,
     });
-  }, [variant, requestedRadius, isOverlay]);
+  }, [isMobile, variant, requestedRadius, isOverlay]);
 
   // Measure exact 1:1 geometry for Desktop Chromium overlay SVG refraction (Navbar & MusicPlayer)
   useEffect(() => {
@@ -236,24 +237,53 @@ export default function LiquidGlass({
   const radiusCss = requestedRadius >= 999 ? '9999px' : `${requestedRadius}px`;
   const clipRadiusCss = svgMap ? `${svgMap.radiusPx}px` : radiusCss;
 
-  // Consistent overlay material across ALL sections (Hero -> Projects -> About -> Stack -> Contact!)
-  const hasDesktopSvg = useDesktopSvgRefraction && Boolean(svgMap?.mapUrl);
-  const overlayBackdrop = elevated
-    ? 'blur(18px) saturate(165%) brightness(1.04)'
-    : hasDesktopSvg
-      ? `url(#${filterId}) saturate(155%) brightness(1.06) contrast(1.03)`
-      : 'blur(7px) saturate(185%) brightness(1.06)';
+  // Consistent crystal material across ALL sections:
+  // - Mobile: ultra-low-blur crystal CoreAnimation backdrop (zero fog, zero scroll lag, zero drawImage stall!)
+  // - Desktop overlay: 1:1 C-infinity SVG refraction (or native crystal fallback on Safari/Firefox)
+  const hasDesktopSvg = !isMobile && useDesktopSvgRefraction && Boolean(svgMap?.mapUrl);
+  const showBackdropLayer = isOverlay || isMobile;
 
-  const overlayTint = elevated ? 'rgba(5, 9, 20, 0.78)' : 'rgba(6, 10, 22, 0.34)';
+  const overlayBackdrop = elevated
+    ? 'blur(18px) saturate(170%) brightness(1.04)'
+    : isMobile
+      ? 'blur(4px) saturate(195%) brightness(1.09) contrast(1.05)'
+      : hasDesktopSvg
+        ? `url(#${filterId}) saturate(155%) brightness(1.06) contrast(1.03)`
+        : 'blur(7px) saturate(185%) brightness(1.06)';
+
+  const overlayTint = elevated
+    ? 'rgba(5, 9, 20, 0.78)'
+    : isMobile
+      ? variant === 'shell'
+        ? 'rgba(6, 11, 24, 0.34)'
+        : 'rgba(6, 11, 24, 0.28)'
+      : 'rgba(6, 10, 22, 0.34)';
 
   const outerShadow =
     variant === 'pill'
-      ? '0 18px 44px -12px rgba(2, 4, 12, 0.86)'
-      : '0 24px 64px -14px rgba(2, 4, 12, 0.88)';
+      ? '0 16px 38px -12px rgba(2, 4, 12, 0.84)'
+      : '0 22px 56px -14px rgba(2, 4, 12, 0.86)';
 
-  // Single razor-thin optical outer edge (no double border!)
-  const rimShadow =
-    variant === 'pill'
+  // Single razor-thin optical outer edge (mobile gets richer molded optical Fresnel bevel sheen since it skips WebGL canvas)
+  const rimShadow = isMobile
+    ? variant === 'pill'
+      ? [
+          'inset 0 1.25px 0 rgba(255, 255, 255, 0.88)',
+          'inset 0 4px 12px -4px rgba(215, 236, 255, 0.30)',
+          'inset 0 -1.25px 0 rgba(185, 222, 255, 0.50)',
+          'inset 0 -4px 10px -4px rgba(135, 198, 255, 0.22)',
+          'inset 1.25px 0 2px rgba(235, 246, 255, 0.32)',
+          'inset -1.25px 0 2px rgba(235, 246, 255, 0.28)',
+        ].join(', ')
+      : [
+          'inset 0 1.25px 0 rgba(255, 255, 255, 0.82)',
+          'inset 0 5px 16px -5px rgba(210, 232, 255, 0.24)',
+          'inset 0 -1.25px 0 rgba(180, 218, 255, 0.44)',
+          'inset 0 -5px 14px -5px rgba(130, 192, 255, 0.18)',
+          'inset 1.25px 0 2px rgba(230, 242, 255, 0.28)',
+          'inset -1.25px 0 2px rgba(230, 242, 255, 0.24)',
+        ].join(', ')
+    : variant === 'pill'
       ? 'inset 0 1px 0 rgba(255, 255, 255, 0.76), inset 0 -1px 0 rgba(190, 220, 255, 0.34)'
       : 'inset 0 1px 0 rgba(255, 255, 255, 0.70), inset 0 -1px 0 rgba(186, 216, 255, 0.30)';
 
@@ -342,14 +372,14 @@ export default function LiquidGlass({
         style={{ borderRadius: radiusCss, boxShadow: outerShadow }}
         className={`relative ${className}`}
       >
-        {/* Layer 0: Consistent Real Optical Backdrop for floating overlays (refracts real HTML cards + fluid!) */}
-        {isOverlay && (
+        {/* Layer 0: Consistent Real Optical Backdrop (120Hz native CoreAnimation on mobile; 1:1 SVG refraction on desktop overlays) */}
+        {showBackdropLayer && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
             style={{
               borderRadius: radiusCss,
-              clipPath: `inset(0px round ${clipRadiusCss})`,
+              clipPath: hasDesktopSvg ? `inset(0px round ${clipRadiusCss})` : undefined,
               backgroundColor: overlayTint,
               backdropFilter: overlayBackdrop,
               WebkitBackdropFilter: overlayBackdrop,
@@ -357,13 +387,24 @@ export default function LiquidGlass({
           />
         )}
 
-        {/* Layer 1: Physically welded Float32 WebGL Optical Glass (full crystal on Hero, translucent Fresnel rim on overlays) */}
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          style={{ borderRadius: radiusCss }}
-          className="pointer-events-none absolute inset-0 z-[1] h-full w-full"
-        />
+        {/* Layer 1 (Desktop ONLY): Physically welded Float32 WebGL Optical Glass (skipped on mobile to eliminate Metal drawImage stalls) */}
+        {!isMobile && (
+          <canvas
+            ref={canvasRef}
+            aria-hidden="true"
+            style={{ borderRadius: radiusCss }}
+            className="pointer-events-none absolute inset-0 z-[1] h-full w-full"
+          />
+        )}
+
+        {/* Layer 1b (Mobile ONLY): Pure GPU grazing-angle prismatic Fresnel specular rim (0 JS, 120Hz native) */}
+        {isMobile && (
+          <div
+            aria-hidden="true"
+            className="mobile-glass-prism-rim pointer-events-none absolute inset-0 z-[1]"
+            style={{ borderRadius: radiusCss }}
+          />
+        )}
 
         {/* Layer 2: Foreground interactive UI clipped cleanly inside the curve */}
         <div
