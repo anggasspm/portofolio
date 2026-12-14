@@ -18,10 +18,10 @@ export default function Contact() {
   return (
     <footer
       id="contact"
-      className="relative mx-auto max-w-[1040px] scroll-mt-24 px-4 pb-32 pt-20 sm:px-8"
+      className="relative mx-auto max-w-[1040px] px-4 pb-32 pt-16 sm:px-8 sm:pt-20"
     >
       <Reveal>
-        <div className="solid-panel rounded-[24px] p-7 sm:p-10 md:p-12">
+        <div data-scroll-anchor className="solid-panel rounded-[24px] p-7 sm:p-10 md:p-12">
           <div className="max-w-[540px]">
             <div className="font-mono text-[11px] tracking-[0.14em] text-[#686870] uppercase">
               Contact

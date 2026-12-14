@@ -23,8 +23,8 @@ const STACK_CARDS = [
 
 export default function Skills() {
   return (
-    <section id="skills" className="relative mx-auto max-w-[1040px] scroll-mt-24 px-4 py-20 sm:px-8">
-      <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+    <section id="skills" className="relative mx-auto max-w-[1040px] px-4 py-16 sm:px-8 sm:py-20">
+      <div data-scroll-anchor className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div>
           <div className="font-mono text-[11px] tracking-[0.14em] text-[#686870] uppercase">
             Stack
@@ -36,7 +36,7 @@ export default function Skills() {
         <p className="font-mono text-[11.5px] text-[#686870]">
           Go · TypeScript · Python · Rust WebAssembly
         </p>
-      </Reveal>
+      </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {STACK_CARDS.map(({ name, role, pct, Icon }, idx) => (

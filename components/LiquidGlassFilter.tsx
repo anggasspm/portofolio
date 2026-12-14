@@ -3,12 +3,19 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Generates an exact mathematical rounded-pill convex bevel displacement map
- * (R = horizontal normal refraction, G = vertical normal refraction).
- * Flat center = neutral (128, 128) -> razor-clear readable text inside glass.
- * Curved rim = smooth convex dome curve -> realistic optical bending + RGB prism dispersion.
+ * Generates an INWARD-sampling convex rounded-bevel displacement map.
+ * Why inward (+nx, +ny) + 2px outer safety taper?
+ * Sampling inward pulls pixels from INSIDE the backdrop rather than outside
+ * the element bounds — completely eliminating the bottom/edge cut artifact
+ * ("potongan di bawahnya") while keeping genuine curved glass rim refraction
+ * and clean RGB chromatic edge dispersion at 60 FPS.
  */
-function buildRoundedGlassMap(width: number, height: number, cornerRadius: number, bevelPx: number) {
+function buildSeamlessGlassMap(
+  width: number,
+  height: number,
+  cornerRadius: number,
+  bevelPx: number,
+) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -33,17 +40,15 @@ function buildRoundedGlassMap(width: number, height: number, cornerRadius: numbe
       const qx = Math.max(ax, 0);
       const qy = Math.max(ay, 0);
 
-      // Signed distance to rounded-rectangle edge (negative inside)
       const outsideDist = Math.hypot(qx, qy);
       const insideDist = Math.min(Math.max(ax, ay), 0);
       const sdf = outsideDist + insideDist - r;
-      const distFromEdge = -sdf; // 0 at border, increases inward
+      const distFromEdge = -sdf;
 
       let rx = 128;
       let gy = 128;
 
-      if (distFromEdge >= 0 && distFromEdge < bevelPx) {
-        // Outward normal of rounded-rectangle SDF
+      if (distFromEdge > 0 && distFromEdge < bevelPx) {
         let nx = 0;
         let ny = 0;
         if (qx > 0 || qy > 0) {
@@ -58,12 +63,15 @@ function buildRoundedGlassMap(width: number, height: number, cornerRadius: numbe
           ny = py >= 0 ? 1 : -1;
         }
 
-        // Smooth optical convex dome slope (steep at outer rim, flat toward interior)
-        const t = 1 - distFromEdge / bevelPx; // 0 inside -> 1 at outer rim
-        const curve = Math.pow(t, 2.1);
+        // Smooth bell curve peaking cleanly inside the bevel (zero harsh cut at exact 0px border)
+        const u = distFromEdge / bevelPx; // 0 at edge -> 1 inside flat center
+        const outerFade = Math.min(1, distFromEdge / 2.2);
+        const innerFade = Math.pow(1 - u, 1.8);
+        const strength = outerFade * innerFade;
 
-        rx = Math.max(0, Math.min(255, Math.round(128 - nx * curve * 124)));
-        gy = Math.max(0, Math.min(255, Math.round(128 - ny * curve * 124)));
+        // Positive (+nx, +ny) samples smoothly INWARD (magnifying lens, never out-of-bounds!)
+        rx = Math.max(8, Math.min(248, Math.round(128 + nx * strength * 110)));
+        gy = Math.max(8, Math.min(248, Math.round(128 + ny * strength * 110)));
       }
 
       const idx = (y * width + x) * 4;
@@ -79,18 +87,18 @@ function buildRoundedGlassMap(width: number, height: number, cornerRadius: numbe
 }
 
 /**
- * True Optical Liquid Glass SVG Filter (Agentic Liquid Glass style):
- * - Crystal clear center (1.2px micro-polish, zero milky blur)
- * - 3-channel RGB chromatic dispersion right along the curved bevel rim
- * - Computed ONCE on mount (<1ms) -> locked 60 FPS during scroll.
+ * Seamless Optical Liquid Glass Filter (Zero edge-cut artifacts):
+ * - Extended filter region (-15%..-30%) + edgeMode="duplicate" blur prevents boundary clipping
+ * - Refined subtle RGB prism split (R=11, G=8.5, B=6) keeps white labels razor-legible
+ *   even over pure white project screenshots
  */
 export default function LiquidGlassFilter() {
   const [pillMap, setPillMap] = useState<string>('');
-  const [cardMap, setCardMap] = useState<string>('');
+  const [shellMap, setShellMap] = useState<string>('');
 
   useEffect(() => {
-    setPillMap(buildRoundedGlassMap(320, 64, 32, 17));
-    setCardMap(buildRoundedGlassMap(240, 120, 22, 16));
+    setPillMap(buildSeamlessGlassMap(320, 64, 32, 13));
+    setShellMap(buildSeamlessGlassMap(260, 120, 20, 13));
   }, []);
 
   if (!pillMap) return null;
@@ -103,31 +111,34 @@ export default function LiquidGlassFilter() {
       style={{ position: 'fixed', width: 0, height: 0, pointerEvents: 'none' }}
     >
       <defs>
-        {/* Crystal Pill Filter (Navbar & Floating Controls) with RGB Chromatic Rim */}
         <filter
           id="liquid-glass-pill"
-          x="0%"
-          y="0%"
-          width="100%"
-          height="100%"
+          x="-15%"
+          y="-35%"
+          width="130%"
+          height="170%"
           colorInterpolationFilters="sRGB"
         >
           <feImage
             href={pillMap}
-            x="0"
-            y="0"
+            x="0%"
+            y="0%"
             width="100%"
             height="100%"
             preserveAspectRatio="none"
             result="bevelMap"
           />
-          <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="polished" />
+          <feGaussianBlur
+            in="SourceGraphic"
+            stdDeviation="3.2"
+            edgeMode="duplicate"
+            result="polished"
+          />
 
-          {/* R channel — strongest refraction */}
           <feDisplacementMap
             in="polished"
             in2="bevelMap"
-            scale="24"
+            scale="11"
             xChannelSelector="R"
             yChannelSelector="G"
             result="dispR"
@@ -139,11 +150,10 @@ export default function LiquidGlassFilter() {
             result="chR"
           />
 
-          {/* G channel — baseline refraction */}
           <feDisplacementMap
             in="polished"
             in2="bevelMap"
-            scale="19"
+            scale="8.5"
             xChannelSelector="R"
             yChannelSelector="G"
             result="dispG"
@@ -155,11 +165,10 @@ export default function LiquidGlassFilter() {
             result="chG"
           />
 
-          {/* B channel — subtle prism separation */}
           <feDisplacementMap
             in="polished"
             in2="bevelMap"
-            scale="14"
+            scale="6"
             xChannelSelector="R"
             yChannelSelector="G"
             result="dispB"
@@ -175,69 +184,77 @@ export default function LiquidGlassFilter() {
           <feBlend in="rg" in2="chB" mode="screen" />
         </filter>
 
-        {/* Floating Glass Shell Filter (Music Player & Modals) */}
         <filter
           id="liquid-glass-shell"
-          x="0%"
-          y="0%"
-          width="100%"
-          height="100%"
+          x="-15%"
+          y="-25%"
+          width="130%"
+          height="150%"
           colorInterpolationFilters="sRGB"
         >
           <feImage
-            href={cardMap}
-            x="0"
-            y="0"
+            href={shellMap}
+            x="0%"
+            y="0%"
             width="100%"
             height="100%"
             preserveAspectRatio="none"
-            result="cardBevel"
+            result="shellBevel"
           />
-          <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="polishedCard" />
+          <feGaussianBlur
+            in="SourceGraphic"
+            stdDeviation="4"
+            edgeMode="duplicate"
+            result="polishedShell"
+          />
+
           <feDisplacementMap
-            in="polishedCard"
-            in2="cardBevel"
-            scale="18"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="cR"
-          />
-          <feColorMatrix
-            in="cR"
-            type="matrix"
-            values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="cRed"
-          />
-          <feDisplacementMap
-            in="polishedCard"
-            in2="cardBevel"
-            scale="14"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="cG"
-          />
-          <feColorMatrix
-            in="cG"
-            type="matrix"
-            values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="cGreen"
-          />
-          <feDisplacementMap
-            in="polishedCard"
-            in2="cardBevel"
+            in="polishedShell"
+            in2="shellBevel"
             scale="10"
             xChannelSelector="R"
             yChannelSelector="G"
-            result="cB"
+            result="sR"
           />
           <feColorMatrix
-            in="cB"
+            in="sR"
+            type="matrix"
+            values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+            result="sRed"
+          />
+
+          <feDisplacementMap
+            in="polishedShell"
+            in2="shellBevel"
+            scale="8"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="sG"
+          />
+          <feColorMatrix
+            in="sG"
+            type="matrix"
+            values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
+            result="sGreen"
+          />
+
+          <feDisplacementMap
+            in="polishedShell"
+            in2="shellBevel"
+            scale="6"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="sB"
+          />
+          <feColorMatrix
+            in="sB"
             type="matrix"
             values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
-            result="cBlue"
+            result="sBlue"
           />
-          <feBlend in="cRed" in2="cGreen" mode="screen" result="cRG" />
-          <feBlend in="cRG" in2="cBlue" mode="screen" />
+
+          <feBlend in="sRed" in2="sGreen" mode="screen" result="sRG" />
+          <feBlend in="sRG" in2="sBlue" mode="screen" />
         </filter>
       </defs>
     </svg>

@@ -28,8 +28,8 @@ export default function Projects() {
   }, [selectedProject, lightbox]);
 
   return (
-    <section id="projects" className="relative mx-auto max-w-[1040px] scroll-mt-24 px-4 py-20 sm:px-8">
-      <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+    <section id="projects" className="relative mx-auto max-w-[1040px] px-4 py-16 sm:px-8 sm:py-20">
+      <div data-scroll-anchor className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div>
           <div className="font-mono text-[11px] tracking-[0.14em] text-[#686870] uppercase">
             Selected Work · 04
@@ -41,12 +41,15 @@ export default function Projects() {
         <p className="max-w-[44ch] text-[14px] font-light leading-relaxed text-[#9a9aa2]">
           Click any preview to inspect fullscreen or open the full architecture notes.
         </p>
-      </Reveal>
+      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {PROJECTS.map((project, idx) => (
           <Reveal key={project.id} delayMs={idx * 60}>
-            <article className="solid-panel flex h-full flex-col justify-between rounded-[20px] p-5">
+            <article
+              id={`card-${project.id}`}
+              className="solid-panel flex h-full flex-col justify-between rounded-[20px] p-5"
+            >
               <div>
                 <ProjectPlate
                   project={project}

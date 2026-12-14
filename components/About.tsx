@@ -27,9 +27,9 @@ const MILESTONES = [
 
 export default function About() {
   return (
-    <section id="about" className="relative mx-auto max-w-[1040px] scroll-mt-24 px-4 py-20 sm:px-8">
+    <section id="about" className="relative mx-auto max-w-[1040px] px-4 py-16 sm:px-8 sm:py-20">
       <Reveal>
-        <div className="solid-panel rounded-[24px] p-7 sm:p-10">
+        <div data-scroll-anchor className="solid-panel rounded-[24px] p-7 sm:p-10">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <div className="font-mono text-[11px] tracking-[0.14em] text-[#686870] uppercase">

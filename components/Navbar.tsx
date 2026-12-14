@@ -2,13 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine } from 'lucide-react';
-import { NAV_SECTIONS, type SectionId, scrollToSection } from '@/lib/navigation';
+import {
+  getSectionAnchor,
+  NAV_SECTIONS,
+  type SectionId,
+  scrollToSection,
+} from '@/lib/navigation';
 
 /**
  * Single Floating Crystal Liquid Glass Top Navbar:
- * - True SVG convex bevel + RGB chromatic edge refraction (#liquid-glass-pill)
- * - Clean sliding crystal active lens (zero bounce, zero gradients)
- * - Complete responsive navigation on desktop, tablet, and mobile
+ * - Inward-sampling SVG convex bevel + RGB chromatic edge refraction (zero bottom cut)
+ * - Exact scroll-anchor tracking so every clicked section title lands cleanly below the navbar
  */
 export default function Navbar() {
   const [activeId, setActiveId] = useState<SectionId>('home');
@@ -32,30 +36,27 @@ export default function Navbar() {
 
     const updateActive = () => {
       raf = 0;
-      if (window.scrollY < 140) {
+      if (window.scrollY < 120) {
         setActiveId('home');
         return;
       }
 
       const nearBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 70;
       if (nearBottom) {
         setActiveId('contact');
         return;
       }
 
-      let best: SectionId = 'home';
-      let bestDist = Infinity;
+      let current: SectionId = 'home';
       for (const item of NAV_SECTIONS) {
-        const el = document.getElementById(item.id);
-        if (!el) continue;
-        const dist = Math.abs(el.getBoundingClientRect().top - 140);
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = item.id;
+        const anchor = getSectionAnchor(item.id);
+        if (!anchor) continue;
+        if (anchor.getBoundingClientRect().top <= 160) {
+          current = item.id;
         }
       }
-      setActiveId(best);
+      setActiveId(current);
     };
 
     const onScroll = () => {
@@ -84,7 +85,6 @@ export default function Navbar() {
   return (
     <header className="pointer-events-none fixed left-0 right-0 top-5 z-50 flex justify-center px-3 sm:px-6">
       <div className="crystal-glass-pill pointer-events-auto flex w-full max-w-[720px] items-center justify-between gap-2 px-2 py-1.5 sm:px-2.5">
-        {/* Left Identity */}
         <a
           href="#home"
           onClick={(e) => {
@@ -98,7 +98,6 @@ export default function Navbar() {
           <span className="hidden text-white/45 sm:inline">.dev</span>
         </a>
 
-        {/* Center Sliding Crystal Active Lens Navigation */}
         <nav
           aria-label="Primary navigation"
           className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] sm:flex-none"
@@ -121,7 +120,7 @@ export default function Navbar() {
                   className={`relative z-10 whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] transition-colors sm:px-3.5 ${
                     isCurrent
                       ? 'font-normal text-white'
-                      : 'font-light text-white/60 hover:text-white'
+                      : 'font-light text-white/65 hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -131,11 +130,10 @@ export default function Navbar() {
           </div>
         </nav>
 
-        {/* Right Solid White CV Pill (Zero Gradient) */}
         <a
           href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`}
           download="CV_Anggas_FullStackDev.pdf"
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 font-mono text-[11px] font-medium text-[#0a0a0b] transition-opacity hover:opacity-90"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 font-mono text-[11px] font-medium text-[#09090b] transition-opacity hover:opacity-90"
         >
           <span>CV</span>
           <ArrowDownToLine className="h-3 w-3" />

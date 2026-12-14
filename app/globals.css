@@ -3,15 +3,13 @@
 @tailwind utilities;
 
 /* =========================================================================
-   PURE SOLID MONOCHROME ARCHITECTURAL DARK + TRUE CRYSTAL LIQUID GLASS
-   Zero gradient blobs. Zero gradient text. Zero gradient buttons.
-   Optical RGB chromatic edge refraction strictly on floating Liquid Glass.
+   MONOCHROME SOLID ARCHITECTURAL DARK + SEAMLESS OPTICAL LIQUID GLASS
+   Zero AI color gradients. Zero bounce animations.
    ========================================================================= */
 :root {
   color-scheme: dark;
-  --bg: #0a0a0b;
-  --surface: #111113;
-  --surface-hover: #17171a;
+  --bg: #09090b;
+  --surface: #111114;
   --border: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.22);
   --text-primary: #fafafa;
@@ -38,73 +36,85 @@
 
 ::selection {
   background-color: #ffffff;
-  color: #0a0a0b;
+  color: #09090b;
 }
 
-/* Crisp flat 1px architectural hairline grid (NO gradients!) so Liquid Glass visibly refracts lines */
+/* Crisp flat 1px architectural hairline grid */
 .arch-grid-bg {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-color: var(--bg);
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
+/* Slow, seamless 44s GPU diagonal studio beam drift */
+@keyframes kineticBeamDrift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.kinetic-beam-track {
+  animation: kineticBeamDrift 44s linear infinite;
+  will-change: transform;
+}
+
 /* =========================================================================
-   TRUE CRYSTAL LIQUID GLASS (Matches visionpictures signature.mp4)
-   - Almost completely transparent clear glass center (no milky blur!)
-   - Real SVG convex bevel + RGB chromatic dispersion on Chromium
-   - Crisp razor-thin specular rim highlights, ZERO bounce animations
+   SEAMLESS CRYSTAL LIQUID GLASS (Zero bottom-edge cut, readable over white UI)
    ========================================================================= */
 .crystal-glass-pill {
   position: relative;
+  overflow: hidden;
   border-radius: 9999px;
-  background-color: rgba(16, 16, 18, 0.34);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(12px) saturate(165%) brightness(1.08);
-  -webkit-backdrop-filter: blur(12px) saturate(165%) brightness(1.08);
+  background-color: rgba(10, 10, 13, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(16px) saturate(160%) brightness(1.04);
+  -webkit-backdrop-filter: blur(16px) saturate(160%) brightness(1.04);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
     inset 0 -1px 0 rgba(255, 255, 255, 0.14),
-    inset 1px 0 0 rgba(255, 255, 255, 0.16),
-    inset -1px 0 0 rgba(255, 255, 255, 0.16),
-    0 18px 44px -14px rgba(0, 0, 0, 0.72);
+    inset 1px 0 0 rgba(255, 255, 255, 0.15),
+    inset -1px 0 0 rgba(255, 255, 255, 0.15),
+    0 18px 46px -14px rgba(0, 0, 0, 0.78);
 }
 
 @supports (backdrop-filter: url(#liquid-glass-pill)) {
   .crystal-glass-pill {
-    background-color: rgba(12, 12, 14, 0.2);
-    backdrop-filter: url(#liquid-glass-pill) saturate(145%) brightness(1.06);
+    background-color: rgba(10, 10, 13, 0.46);
+    backdrop-filter: url(#liquid-glass-pill) saturate(150%) brightness(1.02);
   }
 }
 
-/* Floating crystal glass shell (Music player & modals) — NEVER sets position so fixed works! */
 .crystal-glass-shell {
-  background-color: rgba(14, 14, 16, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  overflow: hidden;
+  background-color: rgba(12, 12, 15, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
-    0 24px 64px -16px rgba(0, 0, 0, 0.78);
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 64px -16px rgba(0, 0, 0, 0.82);
 }
 
 @supports (backdrop-filter: url(#liquid-glass-shell)) {
   .crystal-glass-shell {
-    background-color: rgba(12, 12, 14, 0.42);
-    backdrop-filter: url(#liquid-glass-shell) saturate(140%) brightness(1.04);
+    background-color: rgba(12, 12, 15, 0.58);
+    backdrop-filter: url(#liquid-glass-shell) saturate(145%) brightness(1.02);
   }
 }
 
-/* Clean flat solid architectural surface (ZERO gradients, crisp 1px border) */
+/* Solid dark panel with crisp 1px border (subtle translucent tint lets slow beams breathe softly) */
 .solid-panel {
-  background-color: var(--surface);
+  background-color: rgba(17, 17, 20, 0.88);
   border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition: border-color 220ms ease, background-color 220ms ease;
 }
 
@@ -112,7 +122,7 @@
   border-color: var(--border-strong);
 }
 
-/* Sliding crystal active indicator inside the single Top Navbar (smooth glide, ZERO bounce) */
+/* Smooth sliding active capsule inside Navbar (zero bounce) */
 .nav-active-lens {
   position: absolute;
   top: 0;
@@ -120,18 +130,17 @@
   left: 0;
   border-radius: 9999px;
   pointer-events: none;
-  background-color: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background-color: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.48),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
   transition:
-    transform 340ms var(--ease-calm),
-    width 300ms var(--ease-calm),
+    transform 320ms var(--ease-calm),
+    width 280ms var(--ease-calm),
     opacity 180ms ease;
 }
 
-/* Subtle modal fade without bounce */
 @keyframes modalCalmIn {
   from {
     opacity: 0;
@@ -147,8 +156,7 @@
   animation: modalCalmIn 220ms var(--ease-calm) forwards;
 }
 
-/* Subtle equalizer bars for Tame Impala player */
-@keyframes eqBounce {
+@keyframes eqPulse {
   0% {
     height: 3px;
   }
@@ -161,7 +169,7 @@
   width: 2px;
   border-radius: 999px;
   background-color: #ffffff;
-  animation: eqBounce 0.78s ease-in-out infinite alternate;
+  animation: eqPulse 0.78s ease-in-out infinite alternate;
 }
 
 .eq-bar:nth-child(2) {
@@ -193,6 +201,7 @@
   html {
     scroll-behavior: auto;
   }
+  .kinetic-beam-track,
   .eq-bar,
   .animate-modal-calm {
     animation: none !important;

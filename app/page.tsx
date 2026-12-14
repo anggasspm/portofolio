@@ -1,4 +1,5 @@
 import LiquidGlassFilter from '@/components/LiquidGlassFilter';
+import KineticLightBackdrop from '@/components/KineticLightBackdrop';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import Projects from '@/components/Projects';
@@ -9,12 +10,12 @@ import MusicPlayer from '@/components/MusicPlayer';
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-[#0a0a0b] text-[#fafafa]">
-      {/* Mathematical Snell-law RGB Chromatic Liquid Glass SVG Refraction Filter */}
+    <div className="relative min-h-screen bg-[#09090b] text-[#fafafa]">
+      {/* Seamless Inward-Sampling RGB Optical Liquid Glass Refraction Filter */}
       <LiquidGlassFilter />
 
-      {/* Solid Dark Monochrome Hairline Grid (Zero Gradients) */}
-      <div aria-hidden="true" className="arch-grid-bg" />
+      {/* Slow Kinetic Architectural Studio Light Beams (Showcases Liquid Glass Live) */}
+      <KineticLightBackdrop />
 
       {/* Single Floating Crystal Liquid Glass Top Navbar */}
       <Navbar />
