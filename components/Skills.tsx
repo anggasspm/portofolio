@@ -26,14 +26,14 @@ export default function Skills() {
     <section id="skills" className="relative mx-auto max-w-[1040px] px-4 py-16 sm:px-8 sm:py-20">
       <div data-scroll-anchor className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6">
         <div>
-          <div className="font-mono text-[11px] tracking-[0.14em] text-[#b8c8df] uppercase">
+          <div className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#c2d1e6] [text-shadow:0_1px_10px_rgba(3,5,12,0.95)] uppercase">
             Stack
           </div>
-          <h2 className="mt-2 font-sans text-[clamp(28px,4.2vw,42px)] font-light tracking-[-0.03em] text-[#f4f7fc] drop-shadow-[0_2px_16px_rgba(3,5,12,0.75)]">
+          <h2 className="mt-2 font-sans text-[clamp(28px,4.2vw,42px)] font-medium tracking-[-0.035em] text-[#f8fbff] [text-shadow:0_2px_18px_rgba(3,5,12,0.9)]">
             Core Technologies
           </h2>
         </div>
-        <p className="font-mono text-[11.5px] text-[#b8c8df]">
+        <p className="font-mono text-[11.5px] font-medium text-[#d4e0f2] [text-shadow:0_1px_10px_rgba(3,5,12,0.95)]">
           Go · TypeScript · Python · Rust WebAssembly
         </p>
       </div>
@@ -44,21 +44,23 @@ export default function Skills() {
             <div className="solid-panel rounded-[18px] p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-[#0a0a0b]">
-                    <Icon className="h-4 w-4 text-white/80" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-white/14 bg-[#060a14]">
+                    <Icon className="h-4 w-4 text-[#dce7f6]" />
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-[14px] font-normal text-white">{name}</div>
-                    <div className="truncate font-mono text-[10px] text-[#686870]">{role}</div>
+                    <div className="truncate text-[14px] font-medium tracking-[-0.015em] text-[#f8fbff]">
+                      {name}
+                    </div>
+                    <div className="truncate font-mono text-[10.5px] text-[#98abc7]">{role}</div>
                   </div>
                 </div>
-                <span className="shrink-0 font-mono text-[10.5px] text-[#9a9aa2] tabular-nums">
+                <span className="shrink-0 font-mono text-[10.5px] font-medium text-[#c2d0e4] tabular-nums">
                   {pct}%
                 </span>
               </div>
 
-              <div className="mt-4 h-[3px] w-full overflow-hidden rounded-full bg-white/10">
-                <div className="h-full rounded-full bg-white" style={{ width: `${pct}%` }} />
+              <div className="mt-4 h-[3px] w-full overflow-hidden rounded-full bg-white/12">
+                <div className="h-full rounded-full bg-[#eef4fc]" style={{ width: `${pct}%` }} />
               </div>
             </div>
           </Reveal>

@@ -120,7 +120,7 @@ export default function MusicPlayer() {
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="truncate text-[13px] font-normal tracking-[-0.01em] text-white">
+                <span className="truncate text-[13px] font-medium tracking-[-0.015em] text-white [text-shadow:0_1px_8px_rgba(3,5,14,0.92)]">
                   The Less I Know The Better
                 </span>
                 <span className="flex h-3 shrink-0 items-end gap-[2px]" aria-hidden="true">
@@ -129,7 +129,7 @@ export default function MusicPlayer() {
                   <span className="eq-bar" />
                 </span>
               </div>
-              <div className="mt-0.5 truncate font-mono text-[10.5px] text-white/60">
+              <div className="mt-0.5 truncate font-mono text-[10.5px] text-[#cfdbee] [text-shadow:0_1px_8px_rgba(3,5,14,0.95)]">
                 Tame Impala · Currents
               </div>
             </div>

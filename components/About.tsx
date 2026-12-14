@@ -32,13 +32,13 @@ export default function About() {
         <div data-scroll-anchor className="solid-panel rounded-[24px] p-7 sm:p-10">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <div className="font-mono text-[11px] tracking-[0.14em] text-[#686870] uppercase">
+              <div className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#98abc7] uppercase">
                 About
               </div>
-              <h2 className="mt-2 font-sans text-[clamp(26px,3.8vw,38px)] font-light leading-[1.1] tracking-[-0.03em] text-white">
+              <h2 className="mt-2 font-sans text-[clamp(26px,3.8vw,38px)] font-medium leading-[1.1] tracking-[-0.035em] text-[#f8fbff]">
                 Systems reliability, clean craft.
               </h2>
-              <p className="mt-5 text-[14.5px] font-light leading-[1.78] text-[#9a9aa2]">
+              <p className="mt-5 text-[15px] font-normal leading-[1.74] text-[#c2d0e4]">
                 I care equally about what happens beneath the network boundary and how calm
                 software feels on screen — from dial-time anti-SSRF hooks in Go and pre-storage UU
                 PDP redactors in FastAPI to local Rust WebAssembly tools.
@@ -49,20 +49,22 @@ export default function About() {
               {MILESTONES.map(({ Icon, period, title, org, note }) => (
                 <div
                   key={title}
-                  className="flex items-start gap-4 rounded-[16px] border border-white/10 bg-[#0a0a0b] p-4 transition-colors hover:border-white/20 sm:p-5"
+                  className="flex items-start gap-4 rounded-[16px] border border-white/12 bg-[#060a14]/90 p-4 transition-colors hover:border-white/24 sm:p-5"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-white/12 bg-[#141417]">
-                    <Icon className="h-4 w-4 text-white/80" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-white/14 bg-[#0d1424]">
+                    <Icon className="h-4 w-4 text-[#dce7f6]" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-[15.5px] font-normal text-white">{title}</h3>
-                      <span className="font-mono text-[11px] text-[#686870] tabular-nums">
+                      <h3 className="text-[15.5px] font-medium tracking-[-0.015em] text-[#f8fbff]">
+                        {title}
+                      </h3>
+                      <span className="font-mono text-[11px] text-[#98abc7] tabular-nums">
                         {period}
                       </span>
                     </div>
-                    <div className="mt-0.5 font-mono text-[11.5px] text-white/70">{org}</div>
-                    <p className="mt-2 text-[13.5px] font-light leading-[1.6] text-[#9a9aa2]">
+                    <div className="mt-0.5 font-mono text-[11.5px] text-[#d4e0f2]">{org}</div>
+                    <p className="mt-2 text-[14px] font-normal leading-[1.64] text-[#bccbe0]">
                       {note}
                     </p>
                   </div>

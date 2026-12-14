@@ -32,14 +32,14 @@ export default function Projects() {
     <section id="projects" className="relative mx-auto max-w-[1040px] px-4 py-16 sm:px-8 sm:py-20">
       <div data-scroll-anchor className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6">
         <div>
-          <div className="font-mono text-[11px] tracking-[0.14em] text-[#b8c8df] uppercase">
+          <div className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#c2d1e6] [text-shadow:0_1px_10px_rgba(3,5,12,0.95)] uppercase">
             Selected Work · 04
           </div>
-          <h2 className="mt-2 font-sans text-[clamp(28px,4.2vw,42px)] font-light tracking-[-0.03em] text-[#f4f7fc] drop-shadow-[0_2px_16px_rgba(3,5,12,0.75)]">
+          <h2 className="mt-2 font-sans text-[clamp(28px,4.2vw,42px)] font-medium tracking-[-0.035em] text-[#f8fbff] [text-shadow:0_2px_18px_rgba(3,5,12,0.9)]">
             Shipped Systems
           </h2>
         </div>
-        <p className="max-w-[44ch] text-[14px] font-light leading-relaxed text-[#c2cfdf]">
+        <p className="max-w-[44ch] text-[14.5px] font-normal leading-relaxed text-[#d4e0f2] [text-shadow:0_1px_12px_rgba(3,5,12,0.95)]">
           Click any preview to inspect fullscreen or open the full architecture notes.
         </p>
       </div>
@@ -58,19 +58,19 @@ export default function Projects() {
                 />
 
                 <div className="mt-5 flex items-center justify-between gap-3">
-                  <span className="font-mono text-[11px] text-[#686870] tabular-nums">
+                  <span className="font-mono text-[11px] text-[#98abc7] tabular-nums">
                     {project.fig} · {project.year}
                   </span>
-                  <span className="rounded-full border border-white/12 bg-[#0a0a0b] px-2.5 py-0.5 font-mono text-[10px] text-white/75 uppercase">
+                  <span className="rounded-full border border-white/15 bg-[#060a14] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#dce7f6] uppercase">
                     {project.badge}
                   </span>
                 </div>
 
-                <h3 className="mt-2.5 font-sans text-[24px] font-normal tracking-[-0.02em] text-white">
+                <h3 className="mt-2.5 font-sans text-[24px] font-medium tracking-[-0.025em] text-[#f8fbff]">
                   {project.title}
                 </h3>
 
-                <p className="mt-2 text-[14px] font-light leading-[1.68] text-[#9a9aa2]">
+                <p className="mt-2 text-[14.5px] font-normal leading-[1.68] text-[#c2d0e4]">
                   {project.summary}
                 </p>
 
@@ -78,7 +78,7 @@ export default function Projects() {
                   {project.stack.slice(0, 4).map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-md border border-white/10 bg-[#0a0a0b] px-2 py-0.5 font-mono text-[10.5px] text-white/65"
+                      className="rounded-md border border-white/12 bg-[#060a14] px-2 py-0.5 font-mono text-[10.5px] text-[#c8d6ea]"
                     >
                       {tech}
                     </span>
@@ -86,13 +86,13 @@ export default function Projects() {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-4">
                 <button
                   type="button"
                   onClick={() => setSelectedProject(project)}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-[#17171a] px-4 py-2 text-[12.5px] font-normal text-white transition-colors hover:border-white/35 hover:bg-[#1f1f24]"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#0d1424] px-4 py-2 text-[12.5px] font-medium text-[#f8fbff] transition-colors hover:border-white/40 hover:bg-[#141e35]"
                 >
-                  <Layers className="h-3.5 w-3.5 text-white/70" />
+                  <Layers className="h-3.5 w-3.5 text-[#c8d6ea]" />
                   Architecture Notes
                 </button>
 
@@ -101,7 +101,7 @@ export default function Projects() {
                     href={project.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[12.5px] font-medium text-[#0a0a0b] transition-opacity hover:opacity-90"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f8fbff] px-4 py-2 text-[12.5px] font-medium text-[#04070f] transition-opacity hover:opacity-90"
                   >
                     Live Demo
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -111,7 +111,7 @@ export default function Projects() {
                     href={project.repoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 px-2 py-2 font-mono text-[11.5px] text-[#9a9aa2] transition-colors hover:text-white"
+                    className="inline-flex items-center gap-1 px-2 py-2 font-mono text-[11.5px] font-medium text-[#c2d0e4] transition-colors hover:text-white"
                   >
                     GitHub
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -140,18 +140,18 @@ export default function Projects() {
             className="animate-modal-calm w-full max-w-[660px]"
             contentClassName="max-h-[88vh] p-6 sm:p-8"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-white/12 pb-5">
+            <div className="flex items-start justify-between gap-4 border-b border-white/15 pb-5">
               <div>
-                <div className="font-mono text-[10.5px] tracking-[0.12em] text-[#9a9aa2] uppercase">
+                <div className="font-mono text-[10.5px] font-medium tracking-[0.12em] text-[#aebfd8] uppercase">
                   {selectedProject.fig} · Architecture Specification
                 </div>
                 <h3
                   id="arch-modal-title"
-                  className="mt-1.5 font-sans text-[28px] font-normal tracking-[-0.025em] text-white"
+                  className="mt-1.5 font-sans text-[28px] font-medium tracking-[-0.03em] text-[#f8fbff]"
                 >
                   {selectedProject.title}
                 </h3>
-                <p className="mt-0.5 text-[13.5px] font-light text-[#9a9aa2]">
+                <p className="mt-0.5 text-[14px] font-normal text-[#c2d0e4]">
                   {selectedProject.subtitle}
                 </p>
               </div>
@@ -160,7 +160,7 @@ export default function Projects() {
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close modal"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/24 bg-[#060a14]/70 text-white transition-colors hover:bg-white/20"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -170,36 +170,36 @@ export default function Projects() {
               {selectedProject.specs.map((spec) => (
                 <div
                   key={spec.key}
-                  className="rounded-[12px] border border-white/10 bg-[#0a0a0b]/80 px-3.5 py-2.5"
+                  className="rounded-[12px] border border-white/14 bg-[#060a14]/85 px-3.5 py-2.5"
                 >
-                  <div className="font-mono text-[9.5px] tracking-[0.12em] text-[#686870] uppercase">
+                  <div className="font-mono text-[9.5px] font-medium tracking-[0.12em] text-[#98abc7] uppercase">
                     {spec.key}
                   </div>
-                  <div className="mt-0.5 font-mono text-[11.5px] text-white/90">{spec.value}</div>
+                  <div className="mt-0.5 font-mono text-[11.5px] text-[#eef4fc]">{spec.value}</div>
                 </div>
               ))}
             </div>
 
             <div className="mt-6">
-              <div className="font-mono text-[10px] tracking-[0.12em] text-[#686870] uppercase">
+              <div className="font-mono text-[10px] font-medium tracking-[0.12em] text-[#98abc7] uppercase">
                 Problem Context
               </div>
-              <p className="mt-2 text-[14.5px] font-light leading-[1.72] text-[#b4b4bc]">
+              <p className="mt-2 text-[14.5px] font-normal leading-[1.72] text-[#dce7f6]">
                 {selectedProject.problem}
               </p>
             </div>
 
             <div className="mt-6">
-              <div className="font-mono text-[10px] tracking-[0.12em] text-[#686870] uppercase">
+              <div className="font-mono text-[10px] font-medium tracking-[0.12em] text-[#98abc7] uppercase">
                 Engineering Decisions
               </div>
               <ol className="mt-3 space-y-2.5">
                 {selectedProject.decisions.map((decision, i) => (
                   <li
                     key={decision}
-                    className="grid grid-cols-[24px_1fr] gap-2.5 text-[14px] font-light leading-[1.68] text-white/85"
+                    className="grid grid-cols-[24px_1fr] gap-2.5 text-[14px] font-normal leading-[1.68] text-[#eef4fc]"
                   >
-                    <span className="font-mono text-[11px] text-[#686870] tabular-nums">
+                    <span className="font-mono text-[11px] font-medium text-[#98abc7] tabular-nums">
                       0{i + 1}
                     </span>
                     <span>{decision}</span>
@@ -208,14 +208,14 @@ export default function Projects() {
               </ol>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-5">
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5">
               <div className="flex flex-wrap gap-2">
                 {selectedProject.liveUrl && (
                   <a
                     href={selectedProject.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2 text-[12.5px] font-medium text-[#0a0a0b] transition-opacity hover:opacity-90"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f8fbff] px-5 py-2 text-[12.5px] font-medium text-[#04070f] transition-opacity hover:opacity-90"
                   >
                     Visit Live Site
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -225,13 +225,13 @@ export default function Projects() {
                   href={selectedProject.repoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-[12.5px] font-light text-white transition-colors hover:bg-white/20"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/24 bg-[#060a14]/75 px-5 py-2 text-[12.5px] font-medium text-[#f8fbff] transition-colors hover:bg-white/20"
                 >
                   GitHub Profile
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </div>
-              <span className="font-mono text-[10.5px] text-[#686870]">ESC to close</span>
+              <span className="font-mono text-[10.5px] text-[#98abc7]">ESC to close</span>
             </div>
           </LiquidGlass>
         </div>

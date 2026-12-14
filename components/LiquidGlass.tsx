@@ -57,7 +57,7 @@ function buildExactOpticalMap(
   const halfW = width / 2;
   const halfH = height / 2;
   const r = Math.min(targetRadius * ratio, halfW, halfH);
-  const bevel = Math.max(3, Math.min(bevelPx * ratio, Math.min(halfW, halfH) * 0.62));
+  const bevel = Math.max(4, Math.min(bevelPx * ratio, Math.min(halfW, halfH) * 0.72));
   const bx = Math.max(0, halfW - r);
   const by = Math.max(0, halfH - r);
 
@@ -94,15 +94,16 @@ function buildExactOpticalMap(
           ny = py >= 0 ? 1 : -1;
         }
 
-        // Smooth C1 convex molded bevel: tapers gently to 0 at both outer lip and flat crystal interior
+        // Thick molded quarter-circle glass bevel profile (DgvtCc1t_Dc optics):
+        // strong optical Snell refraction across the curved outer rim, smoothly flattening to 0 in crystal interior.
         const u = distFromEdge / bevel;
-        const outerFade = Math.min(1, distFromEdge / Math.max(1.2, bevel * 0.16));
-        const innerCurve = Math.pow(1 - u, 2.05);
-        const strength = outerFade * innerCurve;
+        const outerRamp = Math.min(1, distFromEdge / Math.max(1.0, bevel * 0.08));
+        const lensSlope = Math.pow(Math.cos(u * Math.PI * 0.5), 0.85);
+        const strength = outerRamp * lensSlope;
 
         // Subtract (nx, ny) so feDisplacementMap samples STRICTLY INWARD toward center
-        rx = Math.max(8, Math.min(248, Math.round(128 - nx * strength * 112)));
-        gy = Math.max(8, Math.min(248, Math.round(128 - ny * strength * 112)));
+        rx = Math.max(4, Math.min(252, Math.round(128 - nx * strength * 122)));
+        gy = Math.max(4, Math.min(252, Math.round(128 - ny * strength * 122)));
       }
 
       const idx = (y * width + x) * 4;
@@ -162,10 +163,12 @@ export default function LiquidGlass({
       if (key === lastKey) return;
       lastKey = key;
 
-      const bevelPx = variant === 'pill' ? Math.min(11, Math.min(w, h) * 0.24) : 15;
+      const bevelPx = variant === 'pill' ? Math.min(15, Math.min(w, h) * 0.34) : 24;
+      // Clamp max scale to 0.84*minDim so peak inward shift (0.48*scale <= 0.40*minDim) NEVER crosses center/bounds
+      const desiredScale = variant === 'pill' ? 44 : 58;
       const maxSafeScale = Math.min(
-        variant === 'pill' ? 16 : 22,
-        Math.max(6, Math.floor(Math.min(w, h) * 0.34)),
+        desiredScale,
+        Math.max(12, Math.floor(Math.min(w, h) * 0.84)),
       );
 
       const mapUrl = buildExactOpticalMap(w, h, effectiveR, bevelPx);
@@ -175,8 +178,8 @@ export default function LiquidGlass({
         mapUrl,
         radiusPx: effectiveR,
         scaleR: maxSafeScale,
-        scaleG: Number((maxSafeScale * 0.76).toFixed(1)),
-        scaleB: Number((maxSafeScale * 0.52).toFixed(1)),
+        scaleG: Number((maxSafeScale * 0.66).toFixed(1)),
+        scaleB: Number((maxSafeScale * 0.32).toFixed(1)),
       });
     };
 
@@ -199,30 +202,45 @@ export default function LiquidGlass({
   const clipRadiusCss = filterState
     ? `${filterState.radiusPx}px`
     : radiusCss;
-  const blurStd = variant === 'pill' ? 0.55 : 0.7;
+  const blurStd = variant === 'pill' ? 0.35 : 0.45;
   const tintBg =
     variant === 'pill'
       ? supportsSvgFilter
-        ? 'rgba(6, 10, 22, 0.34)'
-        : 'rgba(6, 10, 22, 0.44)'
+        ? 'rgba(5, 9, 20, 0.24)'
+        : 'rgba(6, 10, 22, 0.46)'
       : supportsSvgFilter
-        ? 'rgba(6, 10, 22, 0.42)'
-        : 'rgba(6, 10, 22, 0.54)';
+        ? 'rgba(5, 9, 20, 0.34)'
+        : 'rgba(6, 10, 22, 0.56)';
 
   const outerShadow =
     variant === 'pill'
-      ? '0 18px 46px -12px rgba(2, 4, 12, 0.84)'
-      : '0 24px 64px -16px rgba(2, 4, 12, 0.86)';
+      ? '0 20px 50px -10px rgba(2, 4, 12, 0.9), 0 0 0 0.5px rgba(255, 255, 255, 0.14)'
+      : '0 28px 72px -14px rgba(2, 4, 12, 0.92), 0 0 0 0.5px rgba(255, 255, 255, 0.12)';
 
+  // Multi-layered physical Fresnel rim light (top specular lip + soft inner bevel sheen + bottom caustic + shoulder glints)
   const rimShadow =
     variant === 'pill'
-      ? 'inset 0 1.25px 0 rgba(242, 248, 255, 0.68), inset 0 -1px 0 rgba(184, 204, 232, 0.24), inset 1px 0 0 rgba(224, 236, 255, 0.24), inset -1px 0 0 rgba(224, 236, 255, 0.2)'
-      : 'inset 0 1.25px 0 rgba(240, 246, 255, 0.62), inset 0 -1px 0 rgba(180, 200, 228, 0.22), inset 1px 0 0 rgba(220, 234, 252, 0.2), inset -1px 0 0 rgba(220, 234, 252, 0.16)';
+      ? [
+          'inset 0 1.5px 0.5px rgba(255, 255, 255, 0.92)',
+          'inset 0 5px 14px -4px rgba(220, 238, 255, 0.34)',
+          'inset 0 -1.5px 1px rgba(196, 224, 255, 0.58)',
+          'inset 0 -5px 14px -4px rgba(152, 204, 255, 0.22)',
+          'inset 1.5px 0 1.5px rgba(240, 248, 255, 0.46)',
+          'inset -1.5px 0 1.5px rgba(240, 248, 255, 0.4)',
+        ].join(', ')
+      : [
+          'inset 0 1.5px 0.5px rgba(255, 255, 255, 0.86)',
+          'inset 0 6px 18px -5px rgba(214, 234, 255, 0.28)',
+          'inset 0 -1.5px 1px rgba(190, 220, 255, 0.52)',
+          'inset 0 -6px 16px -5px rgba(146, 198, 255, 0.18)',
+          'inset 1.5px 0 1.5px rgba(235, 245, 255, 0.4)',
+          'inset -1.5px 0 1.5px rgba(235, 245, 255, 0.34)',
+        ].join(', ');
 
   const useSvg = supportsSvgFilter && Boolean(filterState?.mapUrl);
   const activeBackdrop = useSvg
-    ? `url(#${filterId}) saturate(155%) brightness(1.06) contrast(1.03)`
-    : 'blur(12px) saturate(160%) brightness(1.05)';
+    ? `url(#${filterId}) saturate(240%) brightness(1.12) contrast(1.08)`
+    : 'blur(12px) saturate(165%) brightness(1.06)';
 
   return (
     <>
@@ -342,8 +360,8 @@ export default function LiquidGlass({
             borderRadius: radiusCss,
             border:
               variant === 'pill'
-                ? '1px solid rgba(220, 234, 252, 0.28)'
-                : '1px solid rgba(220, 234, 252, 0.24)',
+                ? '1px solid rgba(232, 242, 255, 0.36)'
+                : '1px solid rgba(226, 238, 255, 0.32)',
             boxShadow: rimShadow,
           }}
         />

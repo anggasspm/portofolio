@@ -97,10 +97,10 @@ export default function Navbar() {
             setActiveId('home');
             scrollToSection('home');
           }}
-          className="flex shrink-0 items-center rounded-full pl-3 pr-2 py-1 text-[13.5px] font-medium tracking-[-0.01em] text-white"
+          className="flex shrink-0 items-center rounded-full py-1 pl-3 pr-2 text-[13.5px] font-medium tracking-[-0.02em] text-white [text-shadow:0_1px_10px_rgba(3,5,14,0.92)]"
         >
           <span>anggas</span>
-          <span className="hidden text-white/45 sm:inline">.dev</span>
+          <span className="hidden text-white/60 sm:inline">.dev</span>
         </a>
 
         <nav
@@ -122,10 +122,10 @@ export default function Navbar() {
                     setActiveId(item.id);
                     scrollToSection(item.id);
                   }}
-                  className={`relative z-10 whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] transition-colors sm:px-3.5 ${
+                  className={`relative z-10 whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] transition-colors [text-shadow:0_1px_8px_rgba(3,5,14,0.9)] sm:px-3.5 ${
                     isCurrent
-                      ? 'font-normal text-white'
-                      : 'font-light text-white/65 hover:text-white'
+                      ? 'font-medium text-white'
+                      : 'font-normal text-white/80 hover:text-white'
                   }`}
                 >
                   {item.label}
