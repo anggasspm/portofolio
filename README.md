@@ -1,28 +1,27 @@
-# Anggas — Engineering Portfolio
+# Anggas — Full-Stack & Systems Engineer Portfolio
 
-Personal portfolio of **I Gusti Bagus Anggas Putra Maheswara** (`https://anggasspm.github.io/portofolio/`), featuring a real-time **Interstellar "Gargantua" Black Hole** rendered via custom Schwarzschild null-geodesic GLSL raymarching in **Three.js**.
+Ultra-lightweight **Obsidian Architectural Grid** portfolio (inspired by Linear, Vercel Geist, and design-engineering craft) engineered with Next.js static export, zero WebGL overhead, interactive SVG project telemetry previews, and a keyboard-first `Ctrl+K` Command Palette.
 
 ## Featured Systems
 
-1. **PulseGuard** — Concurrent Go API uptime monitoring, p50/p95/p99 latency telemetry, and dial-time anti-SSRF protection.
-2. **DocAudit** — FastAPI + Hybrid RAG (`pgvector` RRF) contract & SOP analyzer with UU PDP pre-storage PII redaction and 24h auto-TTL.
-3. **ZeroUpload** — 100% client-side Rust WebAssembly studio for KTP watermarking, irreversible pixel redaction, EXIF-free image compression, and local PDF operations.
-4. **GitBrief** — AI-powered GitHub repository and pull request risk intelligence (`https://gitbriefs.vercel.app/`).
+1. **PulseGuard** — Go 1.27 + Next.js API Uptime Monitor & Dial-Time Anti-SSRF Sentinel
+2. **DocAudit** — Python FastAPI + Hybrid RAG (RRF) UU PDP Indonesian Contract & SOP Auditor
+3. **ZeroUpload** — Rust WebAssembly (`wasm-pack`) 100% Client-Side KTP Watermark, Pixel Redaction & PDF Studio
+4. **GitBrief** — AI GitHub Repository & PR Risk Intelligence (`https://gitbriefs.vercel.app/`)
 
 ## Local Development
 
 ```bash
 npm install
 npm run dev
+# Open http://localhost:3003
 ```
 
-Open `http://localhost:3003/portofolio`.
-
-## Production Static Export (GitHub Pages)
+## Production Build (GitHub Pages Static Export)
 
 ```bash
 npm run typecheck
 npm run build
 ```
 
-Pushing to `main` automatically deploys `./out` via `.github/workflows/deploy.yml`.
+Production builds automatically set `basePath: "/portofolio"` and `assetPrefix: "/portofolio/"` for `https://anggasspm.github.io/portofolio/`, while `npm run dev` serves directly at `http://localhost:3003`.

@@ -3,143 +3,113 @@
 @tailwind utilities;
 
 :root {
-  --bg: #040508;
-  --surface: rgba(11, 13, 18, 0.74);
-  --line: rgba(255, 244, 224, 0.09);
-  --line-strong: rgba(255, 244, 224, 0.22);
-  --ink: #F5F2EB;
-  --muted: #989BA6;
-  --gold: #E8A855;
-  --gold-soft: #F7D18A;
+  color-scheme: dark;
+  --bg: #08090a;
+  --surface: #0e1013;
+  --line: rgba(255, 255, 255, 0.08);
+  --accent: #e5a952;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  background: var(--bg);
-}
-
-html,
-body {
-  background: var(--bg);
-  color: var(--ink);
-  overflow-x: hidden;
-}
-
-@media (pointer: fine) {
-  body.has-custom-cursor,
-  body.has-custom-cursor a,
-  body.has-custom-cursor button {
-    cursor: none;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
   }
-  body.has-custom-cursor input,
-  body.has-custom-cursor textarea {
-    cursor: text;
+
+  body {
+    background-color: var(--bg);
+    color: #f3f4f6;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* Featherweight architectural dot grid — 100% static CSS, zero GPU loop */
+.arch-dot-bg {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 60% at 50% 0%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 60% at 50% 0%, #000 35%, transparent 100%);
 }
 
-::selection {
-  background: rgba(232, 168, 85, 0.28);
-  color: #FFF8EB;
+/* Hairline architectural spotlight cell (pure CSS radial hover, zero repaint jitter) */
+.arch-cell {
+  position: relative;
+  background-color: rgba(14, 16, 19, 0.55);
+  transition: background-color 180ms ease;
 }
 
+.arch-cell:hover {
+  background-color: rgba(19, 22, 27, 0.85);
+}
+
+/* Subtle emerald / amber signal pulse */
+@keyframes signalPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.animate-signal {
+  animation: signalPulse 2.4s ease-in-out infinite;
+}
+
+/* Subtle modal entrance (GPU transform + opacity only) */
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-in {
+  animation: modalIn 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Clean developer X-Ray wireframe easter egg */
+body.xray-mode * {
+  outline: 1px solid rgba(229, 169, 82, 0.28) !important;
+}
+
+body.xray-mode section,
+body.xray-mode article {
+  outline: 1px dashed rgba(16, 185, 129, 0.45) !important;
+}
+
+/* Minimal dark scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
+
 ::-webkit-scrollbar-track {
-  background: #040508;
+  background: #08090a;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 244, 224, 0.16);
-  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(232, 168, 85, 0.65);
+  background: rgba(255, 255, 255, 0.22);
 }
 
-/* Subtle IMAX 70mm archival film grain */
-#grain {
-  position: fixed;
-  inset: 0;
-  z-index: 150;
-  pointer-events: none;
-  opacity: 0.038;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Directional legibility scrim — protects left typography without obscuring Gargantua on right */
-.hero-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(4, 5, 8, 0.84) 0%, rgba(4, 5, 8, 0.42) 44%, rgba(4, 5, 8, 0.06) 76%, rgba(4, 5, 8, 0.22) 100%),
-    linear-gradient(180deg, rgba(4, 5, 8, 0.52) 0%, rgba(4, 5, 8, 0.0) 24%, rgba(4, 5, 8, 0.0) 76%, rgba(4, 5, 8, 0.88) 100%);
-}
-
-/* Developer X-Ray easter egg triggered via anggas-os terminal */
-.xray-mode * {
-  outline: 1px solid rgba(232, 168, 85, 0.35) !important;
-  background-color: rgba(232, 168, 85, 0.015) !important;
-}
-
-/* Subtle hairline card with warm starlight specular top edge */
-.cosmic-card {
-  background: linear-gradient(180deg, rgba(16, 18, 25, 0.78) 0%, rgba(9, 11, 16, 0.72) 100%);
-  border: 1px solid rgba(255, 244, 224, 0.09);
-  box-shadow:
-    0 1px 0 rgba(255, 244, 224, 0.06) inset,
-    0 20px 50px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(14px);
-}
-
-.cosmic-card:hover {
-  border-color: rgba(232, 168, 85, 0.34);
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  gap: 10px;
-  animation: marquee 34s linear infinite;
-}
-
-.animate-marquee.rev {
-  animation-direction: reverse;
-  animation-duration: 38s;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-@keyframes hint {
-  0%, 100% { transform: scaleY(1); opacity: 0.9; }
-  50% { transform: scaleY(0.45); opacity: 0.3; }
-}
-.animate-hint {
-  animation: hint 1.8s ease-in-out infinite;
-}
-
-@keyframes status-ping {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-.animate-status-ping {
-  animation: status-ping 2.2s infinite ease-in-out;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-signal,
+  .animate-modal-in {
+    animation: none;
+  }
 }

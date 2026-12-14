@@ -3,20 +3,24 @@ module.exports = {
   content: [
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
+    './data/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
       colors: {
-        bg: '#040508',
-        surface: 'rgba(11, 13, 18, 0.72)',
-        panel: 'rgba(15, 17, 23, 0.64)',
-        line: 'rgba(255, 244, 224, 0.09)',
-        'line-strong': 'rgba(255, 244, 224, 0.2)',
-        ink: '#F5F2EB',
-        muted: '#989BA6',
-        gold: '#E8A855',
-        'gold-soft': '#F7D18A',
-        amber: '#C76926',
+        bg: '#08090A',
+        surface: '#0E1013',
+        panel: '#13161B',
+        line: 'rgba(255, 255, 255, 0.08)',
+        'line-strong': 'rgba(255, 255, 255, 0.16)',
+        ink: '#F3F4F6',
+        muted: '#9499A6',
+        subtle: '#646A78',
+        accent: '#E5A952',
+        'accent-soft': '#F5CD89',
+        emerald: {
+          signal: '#10B981',
+        },
       },
       fontFamily: {
         mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],

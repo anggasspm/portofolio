@@ -17,8 +17,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-bg text-ink font-body antialiased selection:bg-gold/30 selection:text-[#FFF8EB] overflow-x-hidden">
-        <div id="grain" aria-hidden="true" />
+      <body className="bg-bg text-ink font-body antialiased selection:bg-accent/25 selection:text-ink overflow-x-hidden">
         {children}
       </body>
     </html>
