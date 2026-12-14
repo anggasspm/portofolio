@@ -50,7 +50,7 @@ export default function Contact() {
             </a>
 
             <a
-              href="/portofolio/CV_Anggas.pdf"
+              href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`}
               download="CV_Anggas_FullStackDev.pdf"
               data-hover
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[rgba(255,244,224,0.16)] bg-[rgba(255,244,224,0.03)] px-5 font-mono text-xs text-ink transition-colors hover:border-gold/50 hover:text-gold-soft sm:w-auto"

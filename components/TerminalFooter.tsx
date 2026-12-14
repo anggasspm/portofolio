@@ -94,7 +94,7 @@ export default function TerminalFooter() {
       newLogs.push({ text: '> Initiating CV transfer...' });
       setTimeout(() => {
         const link = document.createElement('a');
-        link.href = '/portofolio/CV_Anggas.pdf';
+        link.href = `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`;
         link.download = 'CV_Anggas_FullStackDev.pdf';
         document.body.appendChild(link);
         link.click();
