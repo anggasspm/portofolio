@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Layers, X } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '@/data/projects';
+import LiquidGlass from './LiquidGlass';
 import ProjectPlate from './ProjectArtworks';
 import { Reveal } from './MotionPrimitives';
 
@@ -131,9 +132,13 @@ export default function Projects() {
           onClick={() => setSelectedProject(null)}
           className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4"
         >
-          <div
+          <LiquidGlass
+            variant="shell"
+            radius={24}
+            scrollable
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-calm crystal-glass-shell max-h-[88vh] w-full max-w-[660px] overflow-y-auto rounded-[24px] p-6 sm:p-8"
+            className="animate-modal-calm w-full max-w-[660px]"
+            contentClassName="max-h-[88vh] p-6 sm:p-8"
           >
             <div className="flex items-start justify-between gap-4 border-b border-white/12 pb-5">
               <div>
@@ -228,7 +233,7 @@ export default function Projects() {
               </div>
               <span className="font-mono text-[10.5px] text-[#686870]">ESC to close</span>
             </div>
-          </div>
+          </LiquidGlass>
         </div>
       )}
 
@@ -241,9 +246,12 @@ export default function Projects() {
           onClick={() => setLightbox(null)}
           className="fixed inset-0 z-[95] flex items-center justify-center bg-black/85 p-4 sm:p-8"
         >
-          <div
+          <LiquidGlass
+            variant="shell"
+            radius={20}
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-calm crystal-glass-shell w-full max-w-[1120px] rounded-[20px] p-4 sm:p-5"
+            className="animate-modal-calm w-full max-w-[1120px]"
+            contentClassName="p-4 sm:p-5"
           >
             <div className="mb-3 flex items-center justify-between gap-4 font-mono text-[11px] text-white/80">
               <span className="truncate">{lightbox.caption}</span>
@@ -262,7 +270,7 @@ export default function Projects() {
               alt={lightbox.caption}
               className="max-h-[78vh] w-full rounded-[12px] border border-white/12 bg-white object-contain"
             />
-          </div>
+          </LiquidGlass>
         </div>
       )}
     </section>

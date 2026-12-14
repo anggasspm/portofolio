@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine } from 'lucide-react';
+import LiquidGlass from './LiquidGlass';
 import {
   getSectionAnchor,
   NAV_SECTIONS,
@@ -84,7 +85,11 @@ export default function Navbar() {
 
   return (
     <header className="pointer-events-none fixed left-0 right-0 top-5 z-50 flex justify-center px-3 sm:px-6">
-      <div className="crystal-glass-pill pointer-events-auto flex w-full max-w-[720px] items-center justify-between gap-2 px-2 py-1.5 sm:px-2.5">
+      <LiquidGlass
+        variant="pill"
+        className="pointer-events-auto w-full max-w-[720px]"
+        contentClassName="flex items-center justify-between gap-2 px-2 py-1.5 sm:px-2.5"
+      >
         <a
           href="#home"
           onClick={(e) => {
@@ -138,7 +143,7 @@ export default function Navbar() {
           <span>CV</span>
           <ArrowDownToLine className="h-3 w-3" />
         </a>
-      </div>
+      </LiquidGlass>
     </header>
   );
 }

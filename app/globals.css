@@ -41,59 +41,6 @@
   color: #04070f;
 }
 
-/* =========================================================================
-   REAL LIQUID GLASS — FLOATING PILLS (Top Navbar & Hero Contact Pill)
-   Hard razor outer edge, near-zero blur crystal center, Fresnel specular rim,
-   live background-driven RGB chromatic dispersion along the curved perimeter.
-   ========================================================================= */
-.crystal-glass-pill {
-  position: relative;
-  overflow: hidden;
-  border-radius: 9999px;
-  background-color: rgba(6, 10, 22, 0.42);
-  border: 1px solid rgba(220, 234, 252, 0.26);
-  backdrop-filter: blur(12px) saturate(165%) brightness(1.06);
-  -webkit-backdrop-filter: blur(12px) saturate(165%) brightness(1.06);
-  box-shadow:
-    inset 0 1.25px 0 rgba(242, 248, 255, 0.68),
-    inset 0 -1px 0 rgba(184, 204, 232, 0.24),
-    inset 1px 0 0 rgba(224, 236, 255, 0.24),
-    inset -1px 0 0 rgba(224, 236, 255, 0.2),
-    0 18px 46px -12px rgba(2, 4, 12, 0.84);
-}
-
-@supports (backdrop-filter: url(#liquid-glass-pill)) {
-  .crystal-glass-pill {
-    background-color: rgba(6, 10, 22, 0.34);
-    backdrop-filter: url(#liquid-glass-pill) saturate(155%) brightness(1.06) contrast(1.04);
-  }
-}
-
-/* =========================================================================
-   REAL LIQUID GLASS — MOLDED ROUNDED SHELLS (Hero Index Card, Music Player, Modals)
-   Never sets `position` so fixed positioning works cleanly on MusicPlayer.
-   ========================================================================= */
-.crystal-glass-shell {
-  overflow: hidden;
-  background-color: rgba(6, 10, 22, 0.54);
-  border: 1px solid rgba(220, 234, 252, 0.24);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  box-shadow:
-    inset 0 1.25px 0 rgba(240, 246, 255, 0.62),
-    inset 0 -1px 0 rgba(180, 200, 228, 0.22),
-    inset 1px 0 0 rgba(220, 234, 252, 0.2),
-    inset -1px 0 0 rgba(220, 234, 252, 0.16),
-    0 24px 64px -16px rgba(2, 4, 12, 0.86);
-}
-
-@supports (backdrop-filter: url(#liquid-glass-shell)) {
-  .crystal-glass-shell {
-    background-color: rgba(6, 10, 22, 0.42);
-    backdrop-filter: url(#liquid-glass-shell) saturate(150%) brightness(1.04) contrast(1.03);
-  }
-}
-
 /* Clean Smoked Obsidian Panels (Project cards, About, Stack, Contact)
    High contrast & legibility over the flowing chrome waves */
 .solid-panel {

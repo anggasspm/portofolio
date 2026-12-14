@@ -2,19 +2,22 @@
 
 import { useState } from 'react';
 import { ChevronDown, ExternalLink, Music2, Play } from 'lucide-react';
+import LiquidGlass from './LiquidGlass';
 
 const SPOTIFY_TRACK_ID = '6K4t31amVTZDgR3sKmwUJJ';
 const SPOTIFY_TRACK_URL = `https://open.spotify.com/track/${SPOTIFY_TRACK_ID}`;
 const SPOTIFY_EMBED_URL = `https://open.spotify.com/embed/track/${SPOTIFY_TRACK_ID}?utm_source=generator&theme=0`;
 
-function CurrentsCoverArt({ size = 42 }: { size?: number }) {
+function CurrentsCoverArt({ size = 40, circular = true }: { size?: number; circular?: boolean }) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 80 80"
       aria-hidden="true"
-      className="shrink-0 overflow-hidden rounded-[8px] border border-white/15"
+      className={`shrink-0 overflow-hidden border border-white/20 ${
+        circular ? 'rounded-full' : 'rounded-[10px]'
+      }`}
     >
       <rect width="80" height="80" fill="#18131d" />
       <g fill="none" stroke="rgba(255,255,255,0.42)" strokeWidth="1.5">
@@ -60,7 +63,11 @@ export default function MusicPlayer() {
       aria-label="Music player — The Less I Know The Better by Tame Impala"
       className="fixed bottom-5 right-5 z-50 w-[min(336px,calc(100vw-24px))]"
     >
-      <div className="crystal-glass-shell overflow-hidden rounded-[20px]">
+      <LiquidGlass
+        variant={expanded ? 'shell' : 'pill'}
+        radius={expanded ? 24 : 9999}
+        className="w-full"
+      >
         {/* Expandable Spotify Embed (stays mounted once opened so music keeps playing) */}
         <div
           className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -102,14 +109,14 @@ export default function MusicPlayer() {
           </div>
         </div>
 
-        {/* Compact Mini Bar */}
-        <div className="flex items-center gap-3 p-2.5">
+        {/* Compact Mini Capsule matching Top Navbar */}
+        <div className="flex items-center gap-3 px-2.5 py-2">
           <button
             type="button"
             onClick={togglePlayer}
             className="flex min-w-0 flex-1 items-center gap-3 text-left"
           >
-            <CurrentsCoverArt size={42} />
+            <CurrentsCoverArt size={40} circular={!expanded} />
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
@@ -122,7 +129,7 @@ export default function MusicPlayer() {
                   <span className="eq-bar" />
                 </span>
               </div>
-              <div className="mt-0.5 truncate font-mono text-[10.5px] text-white/55">
+              <div className="mt-0.5 truncate font-mono text-[10.5px] text-white/60">
                 Tame Impala · Currents
               </div>
             </div>
@@ -141,7 +148,7 @@ export default function MusicPlayer() {
             )}
           </button>
         </div>
-      </div>
+      </LiquidGlass>
     </div>
   );
 }

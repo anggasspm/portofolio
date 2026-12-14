@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { PROJECTS } from '@/data/projects';
+import LiquidGlass from './LiquidGlass';
 import { Reveal } from './MotionPrimitives';
 import { scrollToElementId, scrollToSection } from '@/lib/navigation';
 
@@ -21,10 +22,14 @@ export default function Hero() {
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left 7 cols: Identity, Positioning & Actions */}
         <Reveal className="lg:col-span-7">
-          <div className="crystal-glass-pill inline-flex items-center gap-2 px-3.5 py-1 font-mono text-[11px] text-[#eef4fc]">
+          <LiquidGlass
+            variant="pill"
+            className="inline-flex"
+            contentClassName="inline-flex items-center gap-2 px-3.5 py-1 font-mono text-[11px] text-[#eef4fc]"
+          >
             <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
             Available for Internships &amp; Full-Time · Jakarta
-          </div>
+          </LiquidGlass>
 
           <h1 className="mt-6 font-sans text-[clamp(42px,6.2vw,76px)] font-light leading-[1.02] tracking-[-0.045em] text-[#f4f7fc] drop-shadow-[0_4px_24px_rgba(3,5,12,0.7)]">
             Anggas Putra
@@ -50,19 +55,21 @@ export default function Hero() {
               <ArrowUpRight className="h-4 w-4" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => scrollToSection('contact')}
-              className="crystal-glass-pill inline-flex h-11 items-center gap-2 px-6 text-[13.5px] font-light text-[#f4f7fc] transition-colors hover:border-white/45"
-            >
-              Contact
-            </button>
+            <LiquidGlass variant="pill" className="inline-flex">
+              <button
+                type="button"
+                onClick={() => scrollToSection('contact')}
+                className="inline-flex h-11 items-center gap-2 rounded-full px-6 text-[13.5px] font-light text-[#f4f7fc] transition-colors hover:bg-white/[0.06]"
+              >
+                Contact
+              </button>
+            </LiquidGlass>
           </div>
         </Reveal>
 
         {/* Right 5 cols: Real Liquid Glass Shipped Systems Index Slab (Refracts Chrome Fluid Live!) */}
         <Reveal delayMs={80} className="lg:col-span-5">
-          <div className="crystal-glass-shell rounded-[24px]">
+          <LiquidGlass variant="shell" radius={24}>
             <div className="flex items-center justify-between border-b border-white/15 px-5 py-3.5 font-mono text-[10.5px] tracking-[0.1em] text-[#9aa8bf] uppercase">
               <span>Shipped Index</span>
               <span className="text-[#eef4fc] tabular-nums">04 / 2026</span>
@@ -107,7 +114,7 @@ export default function Hero() {
               </span>
               <span className="text-[#dce6f3]">Zero-Docker Ready</span>
             </div>
-          </div>
+          </LiquidGlass>
         </Reveal>
       </div>
 

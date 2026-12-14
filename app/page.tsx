@@ -1,4 +1,3 @@
-import LiquidGlassFilter from '@/components/LiquidGlassFilter';
 import KineticLightBackdrop from '@/components/KineticLightBackdrop';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
@@ -11,9 +10,6 @@ import MusicPlayer from '@/components/MusicPlayer';
 export default function Home() {
   return (
     <div className="relative min-h-screen bg-[#04070f] text-[#f4f7fc]">
-      {/* Real Optical Liquid Glass SVG Filter (near-zero blur + live RGB dispersion) */}
-      <LiquidGlassFilter />
-
       {/* Slowed-Down Molten Liquid-Chrome / Obsidian-Navy Fluid Surface (DgvtCc1t_Dc) */}
       <KineticLightBackdrop />
 
