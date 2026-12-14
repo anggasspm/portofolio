@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Quiet editorial scroll-reveal (Justin Schueler inspired calm pacing).
- * Uses a single IntersectionObserver and GPU transform/opacity only.
+ * v7o-inspired Glass-Focus Blur Reveal:
+ * Elements glide upward from subtle crystal blur (10px) into razor-sharp focus.
  */
-export function ScrollReveal({
+export function GlassReveal({
   children,
   className = '',
   delayMs = 0,
-  yOffset = 22,
+  yOffset = 28,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -36,7 +36,7 @@ export function ScrollReveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0.12, rootMargin: '0px 0px -36px 0px' },
     );
 
     observer.observe(el);
@@ -48,8 +48,11 @@ export function ScrollReveal({
       ref={ref}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${yOffset}px, 0)`,
-        transition: `opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 760ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
+        transform: visible
+          ? 'translate3d(0, 0, 0) scale(1)'
+          : `translate3d(0, ${yOffset}px, 0) scale(0.975)`,
+        filter: visible ? 'blur(0px)' : 'blur(10px)',
+        transition: `opacity 580ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms, transform 680ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms, filter 640ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms`,
       }}
       className={className}
     >
@@ -59,112 +62,80 @@ export function ScrollReveal({
 }
 
 /**
- * Crisp 1.5px / 1px architectural rule that draws itself cleanly left-to-right on scroll.
+ * Interactive Liquid Glass Card with subtle 3D refractive tilt & cursor-tracking specular glint.
+ * Zero idle loops — updates only while hovering.
  */
-export function DrawRule({
-  className = 'h-[1.5px] bg-ink',
-  delayMs = 0,
-}: {
-  className?: string;
-  delayMs?: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [drawn, setDrawn] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setDrawn(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setDrawn(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 },
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      style={{
-        transform: drawn ? 'scaleX(1)' : 'scaleX(0)',
-        transformOrigin: 'left',
-        transition: `transform 820ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
-      }}
-      className={`w-full ${className}`}
-    />
-  );
-}
-
-/**
- * Tactile rubber-stamp impression reveal when a specimen scrolls into view.
- */
-export function StampReveal({
+export function LiquidGlassCard({
   children,
   className = '',
-  delayMs = 180,
+  tilt = true,
 }: {
   children: React.ReactNode;
   className?: string;
-  delayMs?: number;
+  tilt?: boolean;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [landed, setLanded] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [glint, setGlint] = useState({ x: 0, y: 0, active: false });
+  const [transform, setTransform] = useState('perspective(1000px) rotateX(0deg) rotateY(0deg)');
 
-  useEffect(() => {
-    const el = ref.current;
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
     if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    setGlint({ x, y, active: true });
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setLanded(true);
-      return;
+    if (tilt) {
+      const nx = (x / rect.width - 0.5) * 2;
+      const ny = (y / rect.height - 0.5) * 2;
+      const rx = (-ny * 3.2).toFixed(2);
+      const ry = (nx * 3.2).toFixed(2);
+      setTransform(`perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -3px, 0)`);
     }
+  };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setLanded(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.25 },
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const handleLeave = () => {
+    setGlint((prev) => ({ ...prev, active: false }));
+    if (tilt) {
+      setTransform('perspective(1000px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)');
+    }
+  };
 
   return (
     <div
-      ref={ref}
-      style={{ animationDelay: `${delayMs}ms` }}
-      className={`${landed ? 'animate-stamp-land' : 'opacity-0'} ${className}`}
+      ref={cardRef}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      style={{
+        transform: tilt ? transform : undefined,
+        transition: glint.active
+          ? 'transform 140ms ease-out, border-color 240ms ease, box-shadow 260ms ease'
+          : 'transform 520ms cubic-bezier(0.16, 1, 0.3, 1), border-color 240ms ease, box-shadow 260ms ease',
+      }}
+      className={`liquid-glass ${className}`}
     >
-      {children}
+      {/* Dynamic Liquid Glass Specular Glint */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
+        style={{
+          opacity: glint.active ? 1 : 0,
+          background: `radial-gradient(280px circle at ${glint.x}px ${glint.y}px, rgba(255, 246, 238, 0.17), transparent 68%)`,
+        }}
+      />
+      <div className="relative z-10 h-full">{children}</div>
     </div>
   );
 }
 
 /**
- * Ultra-lightweight scroll-linked GPU parallax container.
- * Only subscribes to scroll while element is near the viewport — 0% wasted CPU offscreen.
+ * Viewport-gated scroll depth parallax container (GPU translate3d only).
  */
 export function ParallaxBox({
   children,
-  speed = 24,
-  scale = 1,
+  speed = 16,
+  scale = 1.07,
   className = '',
 }: {
   children: React.ReactNode;
@@ -186,14 +157,11 @@ export function ParallaxBox({
 
     const update = () => {
       raf = 0;
-      if (!outer || !inner) return;
       const rect = outer.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      // Normalized progress from -1 (bottom entry) to +1 (top exit)
       const progress = ((vh * 0.5 - (rect.top + rect.height * 0.5)) / vh) * 2;
       const clamped = Math.max(-1.2, Math.min(1.2, progress));
-      const y = clamped * speed;
-      inner.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale})`;
+      inner.style.transform = `translate3d(0, ${(clamped * speed).toFixed(2)}px, 0) scale(${scale})`;
     };
 
     const schedule = () => {

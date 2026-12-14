@@ -1,13 +1,13 @@
-# Anggas Putra — Engineering Dossier (AP-2026)
+# Anggas Putra — Liquid Glass Interactive Portfolio
 
-Physical-inspired **Engineering Dossier** single-page portfolio benchmarked on *One Page Love — Most Loved* editorial craft (inspired by archival technical specification sheets): warm cotton paper (`#F4F1EA`), carbon ink (`#151412`), archival crimson stamp ink (`#C23424`), large always-visible framed UI plates with zoom inspection, inline unfolding architecture notes, service record ledger, and carbon sign-off footer.
+Unique **Liquid Glass** single-page engineering portfolio inspired by `v7o.netlify.app` and Apple/Figma specular refraction optics — featuring a floating Liquid Glass top capsule, an organic morphing water-droplet side dock with vertical light-wash page transitions, radial bloom theme switching (`Crimson Velvet` ↔ `Obsidian Crystal`), glass-focus blur reveals, 3D specular card tilt, large UI showcase plates with scroll parallax, and a collapsible *Currents*-styled Spotify player featuring **Tame Impala — The Less I Know The Better**.
 
-## Enclosed Specimens
+## Featured Systems
 
-- **FIG. 01 — PulseGuard**: Go 1.27 + Next.js API Uptime Monitor & Dial-Time Anti-SSRF Sentinel
-- **FIG. 02 — DocAudit**: Python FastAPI + Hybrid RAG (RRF) UU PDP Indonesian Contract & SOP Auditor
-- **FIG. 03 — ZeroUpload**: Rust WebAssembly (`wasm-pack`) 100% Browser-Local Privacy & PDF Studio
-- **FIG. 04 — GitBrief**: TypeScript + Next.js AI GitHub Repository Mapper & PR Risk Intelligence (`https://gitbriefs.vercel.app/`)
+1. **PulseGuard** — Go 1.27 + Next.js API Uptime Monitor & Dial-Time Anti-SSRF
+2. **DocAudit** — Python FastAPI + Hybrid RAG (RRF) UU PDP Contract & SOP Risk Auditor
+3. **ZeroUpload** — Rust WebAssembly (`wasm-pack`) 100% Local Privacy & PDF Studio
+4. **GitBrief** — TypeScript + Next.js AI GitHub Repository & PR Risk Intelligence (`https://gitbriefs.vercel.app/`)
 
 ## Local Development
 

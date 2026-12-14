@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/outfit';
 import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Anggas Putra — Engineering Dossier (AP-2026)',
+  title: 'Anggas Putra — Full-Stack & Systems Engineer',
   description:
-    'Engineering Dossier of I Gusti Bagus Anggas Putra Maheswara — Full-Stack & Systems Engineer building Go anti-SSRF telemetry, UU PDP Hybrid RAG auditing, and Rust WebAssembly tools.',
+    'Portfolio of I Gusti Bagus Anggas Putra Maheswara — Liquid Glass interactive showcase featuring PulseGuard, DocAudit, ZeroUpload, and GitBrief.',
 };
 
 export default function RootLayout({
@@ -15,8 +15,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="bg-paper text-ink font-sans overflow-x-hidden">
+    <html lang="en" data-theme="vivid">
+      <body className="font-sans antialiased overflow-x-hidden">
         {children}
       </body>
     </html>

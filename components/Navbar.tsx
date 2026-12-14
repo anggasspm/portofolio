@@ -1,107 +1,64 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine } from 'lucide-react';
-
-const NAV_ITEMS = [
-  { id: 'top', label: 'Cover' },
-  { id: 'specimens', label: 'Specimens' },
-  { id: 'record', label: 'Record' },
-  { id: 'capabilities', label: 'Capabilities' },
-  { id: 'contact', label: 'Contact' },
-];
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDownToLine, Moon, Sparkles } from 'lucide-react';
 
 export default function Navbar() {
-  const [activeId, setActiveId] = useState('top');
-  const [overDark, setOverDark] = useState(false);
-  const [lensStyle, setLensStyle] = useState<React.CSSProperties>({ opacity: 0 });
-  const [glint, setGlint] = useState<{ x: number; y: number; active: boolean }>({
-    x: 50,
-    y: 50,
-    active: false,
-  });
-
-  const navWrapRef = useRef<HTMLDivElement>(null);
-  const linksRowRef = useRef<HTMLDivElement>(null);
-
-  const measureLens = useCallback((targetId: string) => {
-    const row = linksRowRef.current;
-    if (!row) return;
-    const activeEl = row.querySelector(`[data-nav="${targetId}"]`) as HTMLElement | null;
-    if (!activeEl) return;
-
-    const rowRect = row.getBoundingClientRect();
-    const elRect = activeEl.getBoundingClientRect();
-
-    setLensStyle({
-      opacity: 1,
-      width: `${elRect.width}px`,
-      transform: `translate3d(${elRect.left - rowRect.left}px, 0, 0)`,
-    });
-  }, []);
+  const [theme, setTheme] = useState<'vivid' | 'mono'>('vivid');
+  const [timeStr, setTimeStr] = useState('');
+  const [glint, setGlint] = useState({ x: 0, y: 0, active: false });
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let raf = 0;
+    const saved = window.localStorage.getItem('anggas-glass-theme');
+    if (saved === 'mono' || saved === 'vivid') {
+      setTheme(saved);
+      document.documentElement.setAttribute('data-theme', saved);
+    }
 
-    const onScroll = () => {
-      if (raf) return;
-      raf = window.requestAnimationFrame(() => {
-        raf = 0;
-
-        // Detect when dark carbon #contact footer passes behind the glass capsule
-        const footer = document.getElementById('contact');
-        if (footer) {
-          setOverDark(footer.getBoundingClientRect().top <= 68);
-        }
-
-        if (window.scrollY < 140) {
-          setActiveId('top');
-          return;
-        }
-
-        const nearBottom =
-          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
-        if (nearBottom) {
-          setActiveId('contact');
-          return;
-        }
-
-        let best = 'specimens';
-        let bestDist = Infinity;
-        for (const item of NAV_ITEMS) {
-          const el = document.getElementById(item.id);
-          if (!el) continue;
-          const dist = Math.abs(el.getBoundingClientRect().top - 120);
-          if (dist < bestDist) {
-            bestDist = dist;
-            best = item.id;
-          }
-        }
-        setActiveId(best);
-      });
+    const updateClock = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        setTimeStr(`${formatted} WIB`);
+      } catch {
+        setTimeStr('UTC+7');
+      }
     };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (raf) window.cancelAnimationFrame(raf);
-    };
+    updateClock();
+    const id = setInterval(updateClock, 30_000);
+    return () => clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    measureLens(activeId);
-    const onResize = () => measureLens(activeId);
-    window.addEventListener('resize', onResize);
-    const t = setTimeout(() => measureLens(activeId), 120);
-    return () => {
-      window.removeEventListener('resize', onResize);
-      clearTimeout(t);
-    };
-  }, [activeId, measureLens]);
+  const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next = theme === 'vivid' ? 'mono' : 'vivid';
+    const rect = e.currentTarget.getBoundingClientRect();
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = navWrapRef.current;
+    // Radial liquid bloom shockwave expanding from exact click point (v7o signature)
+    document.querySelector('.theme-bloom-wave')?.remove();
+    const wave = document.createElement('div');
+    wave.className = 'theme-bloom-wave';
+    wave.style.setProperty('--bloom-x', `${rect.left + rect.width / 2}px`);
+    wave.style.setProperty('--bloom-y', `${rect.top + rect.height / 2}px`);
+    wave.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(wave);
+    setTimeout(() => wave.remove(), 620);
+
+    setTheme(next);
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+      window.localStorage.setItem('anggas-glass-theme', next);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = barRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     setGlint({
@@ -111,117 +68,104 @@ export default function Navbar() {
     });
   };
 
-  const scrollTo = (e: React.MouseEvent, id: string) => {
-    e.preventDefault();
-    if (id === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 84;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
-  };
-
   return (
     <header className="pointer-events-none fixed left-0 right-0 top-4 z-40 flex justify-center px-3 sm:px-6">
       <div
-        ref={navWrapRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => setGlint((prev) => ({ ...prev, active: false }))}
-        className={`liquid-glass-nav pointer-events-auto flex w-full max-w-[820px] items-center justify-between gap-2 overflow-hidden p-1.5 ${
-          overDark ? 'liquid-glass-nav--dark text-paper' : 'text-ink'
-        }`}
+        ref={barRef}
+        onMouseMove={handleMove}
+        onMouseLeave={() => setGlint((p) => ({ ...p, active: false }))}
+        className="liquid-nav-bar pointer-events-auto flex w-full max-w-[780px] items-center justify-between gap-2 overflow-hidden px-2.5 py-1.5 sm:px-3"
       >
-        {/* Cursor-tracking specular light refraction sheen */}
+        {/* Cursor-tracking specular glass refraction hotspot */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300"
           style={{
             opacity: glint.active ? 1 : 0,
-            background: overDark
-              ? `radial-gradient(150px circle at ${glint.x}px ${glint.y}px, rgba(255,255,255,0.20), transparent 70%)`
-              : `radial-gradient(160px circle at ${glint.x}px ${glint.y}px, rgba(255,255,255,0.72), transparent 70%)`,
+            background: `radial-gradient(170px circle at ${glint.x}px ${glint.y}px, rgba(255, 246, 238, 0.34), transparent 68%)`,
           }}
         />
 
-        {/* Left Dossier Identifier */}
+        {/* Brand Identity */}
         <a
-          href="#top"
-          onClick={(e) => scrollTo(e, 'top')}
-          className="relative z-10 flex shrink-0 items-center gap-2 rounded-full pl-3 pr-2 py-1.5 font-mono text-[11px] tracking-[0.04em]"
+          href="#home"
+          className="relative z-10 flex items-center gap-2.5 rounded-full px-2.5 py-1.5 text-[14px] font-light tracking-[0.02em] text-white"
         >
-          <span className={`font-semibold ${overDark ? 'text-[#F17A6D]' : 'text-stamp'}`}>
-            AP-26
-          </span>
           <span
-            className={`hidden h-3 w-[1px] sm:inline-block ${
-              overDark ? 'bg-paper/20' : 'bg-ink/20'
-            }`}
+            className="h-2 w-2 rounded-full"
+            style={{
+              backgroundColor: 'var(--accent-1)',
+              boxShadow: '0 0 12px var(--accent-glow)',
+            }}
           />
-          <span
-            className={`hidden font-sans text-[12.5px] font-medium sm:inline ${
-              overDark ? 'text-paper/90' : 'text-ink'
-            }`}
-          >
-            Anggas
+          <span className="font-normal">
+            anggas<span className="opacity-50">.dev</span>
           </span>
+          {timeStr && (
+            <span className="hidden border-l border-white/15 pl-2.5 font-mono text-[10.5px] text-white/55 tabular-nums sm:inline">
+              {timeStr}
+            </span>
+          )}
         </a>
 
-        {/* Center Sliding Liquid Glass Lens Navigation */}
-        <nav
-          aria-label="Primary navigation"
-          className="relative z-10 flex min-w-0 items-center overflow-x-auto [scrollbar-width:none]"
-        >
-          <div ref={linksRowRef} className="relative flex items-center gap-0.5">
-            {/* Sliding refractive glass lens behind active link */}
-            <span
-              aria-hidden="true"
-              style={lensStyle}
-              className={`pointer-events-none absolute bottom-0 left-0 top-0 z-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                overDark ? 'liquid-glass-lens--dark' : 'liquid-glass-lens'
-              }`}
-            />
-
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeId === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  data-nav={item.id}
-                  onClick={(e) => scrollTo(e, item.id)}
-                  className={`relative z-10 whitespace-nowrap rounded-full px-2.5 py-1.5 font-mono text-[11px] tracking-[0.02em] transition-colors sm:px-3.5 ${
-                    isActive
-                      ? overDark
-                        ? 'font-medium text-white'
-                        : 'font-medium text-ink'
-                      : overDark
-                        ? 'text-paper/65 hover:text-paper'
-                        : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-          </div>
+        {/* Quick Section Text Links (Desktop) */}
+        <nav aria-label="Quick navigation" className="relative z-10 hidden items-center gap-1 lg:flex">
+          {[
+            { id: 'home', label: 'Home' },
+            { id: 'projects', label: 'Projects' },
+            { id: 'about', label: 'About' },
+            { id: 'skills', label: 'Stack' },
+            { id: 'contact', label: 'Contact' },
+          ].map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                window.dispatchEvent(new CustomEvent('anggas:travel', { detail: item.id }));
+              }}
+              className="rounded-full px-3 py-1 text-[12.5px] font-light text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
 
-        {/* Right Concentric Pill CV CTA */}
-        <a
-          href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`}
-          download="CV_Anggas_FullStackDev.pdf"
-          className={`relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.04em] transition-all active:scale-[0.97] ${
-            overDark
-              ? 'bg-[#C23424] text-paper-sheet hover:bg-[#D63F2E]'
-              : 'bg-ink text-paper-sheet hover:bg-stamp'
-          }`}
-        >
-          <span>CV</span>
-          <ArrowDownToLine className="h-3 w-3" />
-        </a>
+        {/* Right Liquid Glass Controls: Theme Bloom Switch + CV Download */}
+        <div className="relative z-10 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle atmospheric glass theme"
+            title={theme === 'vivid' ? 'Switch to Obsidian Crystal' : 'Switch to Crimson Velvet'}
+            className="glass-shimmer inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3 text-[11.5px] font-light text-white/90 transition-all hover:border-white/35 hover:bg-white/[0.14] active:scale-[0.95]"
+          >
+            {theme === 'vivid' ? (
+              <>
+                <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--accent-1)' }} />
+                <span className="hidden sm:inline">Crimson</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-3.5 w-3.5 text-white/85" />
+                <span className="hidden sm:inline">Obsidian</span>
+              </>
+            )}
+          </button>
+
+          <a
+            href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`}
+            download="CV_Anggas_FullStackDev.pdf"
+            className="glass-shimmer inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 px-3.5 font-mono text-[11px] font-medium text-[#0c0607] transition-transform hover:scale-[1.03] active:scale-[0.96]"
+            style={{
+              background: 'linear-gradient(135deg, var(--accent-1), var(--accent-2))',
+              boxShadow: '0 6px 20px -6px var(--accent-glow)',
+            }}
+          >
+            <span>CV</span>
+            <ArrowDownToLine className="h-3 w-3" />
+          </a>
+        </div>
       </div>
     </header>
   );

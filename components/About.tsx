@@ -1,165 +1,99 @@
-import { DrawRule, ScrollReveal, StampReveal } from './MotionPrimitives';
+'use client';
 
-const RECORD_ROWS = [
+import { Compass, GraduationCap, Palette } from 'lucide-react';
+import { GlassReveal, LiquidGlassCard } from './MotionPrimitives';
+
+const MILESTONES = [
   {
+    Icon: GraduationCap,
     period: '2024 — 2028',
-    role: 'B.S. in Informatics',
-    org: 'UPN Veteran Jakarta',
-    classification: 'GPA 3.92 / 4.00',
-    stamp: true,
-    note: 'Coursework and independent systems engineering spanning distributed backends, applied AI retrieval, security, and interface architecture.',
+    title: 'B.S. in Informatics',
+    org: 'UPN Veteran Jakarta · GPA 3.92 / 4.00',
+    note: 'Distributed backend architecture, applied AI retrieval, security engineering, and interface craft.',
   },
   {
-    period: '2024 — PRESENT',
-    role: 'UI/UX Designer',
+    Icon: Palette,
+    period: '2024 — Present',
+    title: 'UI/UX Designer',
     org: 'KSM Multimedia UPNVJ',
-    classification: 'DESIGN SYSTEMS',
-    stamp: false,
-    note: 'Architected reusable component systems, interactive prototypes, and disciplined typography for student digital products.',
+    note: 'Designed scalable component systems, interactive prototypes, and disciplined typography for student digital products.',
   },
   {
+    Icon: Compass,
     period: '2025',
-    role: 'Equipment & Logistics Staff',
+    title: 'Equipment & Logistics Staff',
     org: 'Sportavest UPNVJ',
-    classification: 'OPERATIONS',
-    stamp: false,
-    note: 'Coordinated technical inventory, venue preparation, and operational execution under live event schedules.',
-  },
-];
-
-const CAPABILITY_BLOCKS = [
-  {
-    roman: 'I.',
-    title: 'Systems & Backend',
-    items: 'Go 1.27 · Worker Pools · Dial-Time Anti-SSRF · PostgreSQL · SQLite WAL · REST & SSE',
-    detail:
-      'Building concurrent, memory-predictable backend services with transport-layer security guarantees and zero-Docker local ergonomics.',
-  },
-  {
-    roman: 'II.',
-    title: 'Applied AI & Privacy',
-    items: 'Python · FastAPI · Hybrid RAG (BM25 + pgvector RRF) · UU PDP Redaction · Rust WASM',
-    detail:
-      'Designing verifiable document intelligence where PII is stripped before storage or processed 100% locally inside browser Web Workers.',
-  },
-  {
-    roman: 'III.',
-    title: 'Interface Engineering',
-    items: 'TypeScript · Next.js · React · Tailwind CSS · Swiss Print Systems · 60 FPS Craft',
-    detail:
-      'Translating complex backend telemetry and privacy tools into calm, legible, high-contrast software that loads fast on any machine.',
+    note: 'Coordinated technical readiness, venue equipment, and logistics execution under live event schedules.',
   },
 ];
 
 export default function About() {
   return (
-    <>
-      {/* Section 02 — Academic & Operational Service Record */}
-      <section
-        id="record"
-        className="mx-auto max-w-[1360px] scroll-mt-24 px-4 pb-20 pt-6 sm:px-8 md:pb-24 lg:px-12"
-      >
-        <DrawRule className="h-[1.5px] bg-ink" />
-        <div className="pt-7">
-          <ScrollReveal>
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-ink/20 pb-4">
-              <div className="flex items-baseline gap-3">
-                <span className="font-mono text-[11.5px] font-semibold tracking-[0.1em] text-stamp uppercase">
-                  Section 02
-                </span>
-                <h2 className="text-[22px] font-medium tracking-[-0.025em] text-ink sm:text-[26px]">
-                  Academic &amp; Operational Record
-                </h2>
+    <section
+      id="about"
+      className="relative mx-auto max-w-[1080px] scroll-mt-24 px-4 py-20 sm:px-8 md:pl-24 lg:px-12"
+    >
+      <GlassReveal>
+        <LiquidGlassCard className="rounded-[30px] p-7 sm:p-10 md:p-12" tilt={false}>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+            {/* Left Narrative */}
+            <div className="lg:col-span-5">
+              <div className="font-mono text-[11px] tracking-[0.22em] text-white/50 uppercase">
+                About Me
               </div>
-              <span className="font-mono text-[11px] text-ink-muted">
-                I GUSTI BAGUS ANGGAS PUTRA MAHESWARA
-              </span>
+              <h2 className="glow-title mt-3 font-sans text-[clamp(28px,4vw,42px)] font-extralight leading-[1.08] tracking-[-0.03em] text-white">
+                Systems precision,{' '}
+                <span className="accent-gradient-text font-light">tactile craft.</span>
+              </h2>
+              <p
+                className="mt-5 text-[15px] font-light leading-[1.78]"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                I care equally about what happens beneath the network boundary and how effortless
+                software feels on screen. From writing dial-time anti-SSRF hooks in Go and
+                pre-storage UU PDP PII redactors in FastAPI to compiling Rust WebAssembly engines,
+                I build resilient systems with zero unnecessary bloat.
+              </p>
             </div>
-          </ScrollReveal>
 
-          {/* Printed Ledger Table */}
-          <div className="divide-y divide-ink/15 border-b border-ink/20">
-            {RECORD_ROWS.map((row, idx) => (
-              <ScrollReveal key={row.role} delayMs={idx * 70} yOffset={16}>
-                <div className="grid grid-cols-1 gap-4 py-7 lg:grid-cols-12 lg:items-start">
-                  <div className="font-mono text-[11.5px] tracking-[0.06em] text-ink-faint tabular-nums lg:col-span-2">
-                    {row.period}
+            {/* Right 3 Liquid Glass Experience Chips (v7o chip-about style) */}
+            <div className="space-y-3.5 lg:col-span-7">
+              {MILESTONES.map(({ Icon, period, title, org, note }) => (
+                <div
+                  key={title}
+                  className="group flex items-start gap-4 rounded-[20px] border border-white/14 bg-white/[0.045] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-white/30 hover:bg-white/[0.08] sm:p-5"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-white/20 bg-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
+                    <Icon className="h-4 w-4" style={{ color: 'var(--accent-1)' }} />
                   </div>
-
-                  <div className="lg:col-span-4">
-                    <h3 className="text-[20px] font-medium tracking-[-0.02em] text-ink">
-                      {row.role}
-                    </h3>
-                    <div className="mt-1 font-mono text-[12px] text-ink-muted">{row.org}</div>
-                  </div>
-
-                  <p className="text-[14.5px] leading-[1.68] text-ink/80 lg:col-span-4">
-                    {row.note}
-                  </p>
-
-                  <div className="flex lg:col-span-2 lg:justify-end">
-                    {row.stamp ? (
-                      <StampReveal delayMs={180}>
-                        <span className="dossier-stamp -rotate-1">{row.classification}</span>
-                      </StampReveal>
-                    ) : (
-                      <span className="border border-ink/20 px-2.5 py-1 font-mono text-[10.5px] tracking-[0.1em] text-ink-muted uppercase">
-                        {row.classification}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="text-[16px] font-normal tracking-[-0.01em] text-white">
+                        {title}
+                      </h3>
+                      <span className="font-mono text-[10.5px] text-white/45 tabular-nums">
+                        {period}
                       </span>
-                    )}
+                    </div>
+                    <div
+                      className="mt-0.5 font-mono text-[11.5px]"
+                      style={{ color: 'var(--accent-2)' }}
+                    >
+                      {org}
+                    </div>
+                    <p
+                      className="mt-2 text-[13.5px] font-light leading-[1.6]"
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      {note}
+                    </p>
                   </div>
                 </div>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section 03 — Technical Capabilities Specification */}
-      <section
-        id="capabilities"
-        className="mx-auto max-w-[1360px] scroll-mt-24 px-4 pb-24 pt-4 sm:px-8 md:pb-32 lg:px-12"
-      >
-        <DrawRule className="h-[1.5px] bg-ink" />
-        <div className="pt-7">
-          <ScrollReveal>
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-ink/20 pb-4">
-              <div className="flex items-baseline gap-3">
-                <span className="font-mono text-[11.5px] font-semibold tracking-[0.1em] text-stamp uppercase">
-                  Section 03
-                </span>
-                <h2 className="text-[22px] font-medium tracking-[-0.025em] text-ink sm:text-[26px]">
-                  Technical Capabilities
-                </h2>
-              </div>
-              <span className="font-mono text-[11px] text-ink-muted">
-                END-TO-END OWNERSHIP · ZERO BLOAT
-              </span>
+              ))}
             </div>
-          </ScrollReveal>
-
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
-            {CAPABILITY_BLOCKS.map((block, idx) => (
-              <ScrollReveal key={block.roman} delayMs={idx * 90} yOffset={18}>
-                <div className="border-t border-ink/20 pt-5">
-                  <div className="flex items-baseline justify-between">
-                    <span className="font-mono text-[12px] font-semibold text-stamp">
-                      {block.roman}
-                    </span>
-                  </div>
-                  <h3 className="mt-3 text-[23px] font-medium tracking-[-0.025em] text-ink">
-                    {block.title}
-                  </h3>
-                  <p className="mt-3 text-[14.5px] leading-[1.7] text-ink-muted">{block.detail}</p>
-                  <div className="mt-5 border-t border-ink/15 pt-3 font-mono text-[11px] leading-[1.7] text-ink/80">
-                    {block.items}
-                  </div>
-                </div>
-              </ScrollReveal>
-            ))}
           </div>
-        </div>
-      </section>
-    </>
+        </LiquidGlassCard>
+      </GlassReveal>
+    </section>
   );
 }

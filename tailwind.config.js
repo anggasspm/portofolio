@@ -7,24 +7,8 @@ module.exports = {
   ],
   theme: {
     extend: {
-      colors: {
-        paper: {
-          DEFAULT: '#F4F1EA',
-          matte: '#EAE5DA',
-          sheet: '#FAF8F3',
-        },
-        ink: {
-          DEFAULT: '#151412',
-          muted: '#5D5A53',
-          faint: '#8D8980',
-        },
-        stamp: {
-          DEFAULT: '#C23424',
-          soft: '#F6E2DF',
-        },
-      },
       fontFamily: {
-        sans: ['"Instrument Sans Variable"', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        sans: ['"Outfit Variable"', '"Outfit"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
     },
