@@ -1,13 +1,13 @@
-# Anggas Putra — Software Engineer Portfolio
+# Anggas Putra — Engineering Dossier (AP-2026)
 
-Minimal Swiss editorial portfolio modeled after Awwwards-winning developer typography and layout principles (Dennis Snellenberg / Aristide Benoist): warm architectural stone canvas (`#ECEBE7`), deep charcoal ink (`#141413`), single neo-grotesque typography (`Instrument Sans`) with extreme scale contrast, tactile magnetic controls, cursor-following project preview reel, slide-over case study sheet, and monolithic dark footer.
+Physical-inspired **Engineering Dossier** single-page portfolio benchmarked on *One Page Love — Most Loved* editorial craft (inspired by archival technical specification sheets): warm cotton paper (`#F4F1EA`), carbon ink (`#151412`), archival crimson stamp ink (`#C23424`), large always-visible framed UI plates with zoom inspection, inline unfolding architecture notes, service record ledger, and carbon sign-off footer.
 
-## Selected Work
+## Enclosed Specimens
 
-1. **PulseGuard** — Go 1.27 + Next.js API Uptime Monitor & Dial-Time Anti-SSRF
-2. **DocAudit** — FastAPI + Hybrid RAG (RRF) UU PDP Contract & SOP Risk Auditor
-3. **ZeroUpload** — Rust WebAssembly (`wasm-pack`) 100% Local Privacy & PDF Studio
-4. **GitBrief** — TypeScript + Next.js AI GitHub Repository & PR Risk Intelligence (`https://gitbriefs.vercel.app/`)
+- **FIG. 01 — PulseGuard**: Go 1.27 + Next.js API Uptime Monitor & Dial-Time Anti-SSRF Sentinel
+- **FIG. 02 — DocAudit**: Python FastAPI + Hybrid RAG (RRF) UU PDP Indonesian Contract & SOP Auditor
+- **FIG. 03 — ZeroUpload**: Rust WebAssembly (`wasm-pack`) 100% Browser-Local Privacy & PDF Studio
+- **FIG. 04 — GitBrief**: TypeScript + Next.js AI GitHub Repository Mapper & PR Risk Intelligence (`https://gitbriefs.vercel.app/`)
 
 ## Local Development
 
@@ -17,7 +17,7 @@ npm run dev
 # Open http://localhost:3003
 ```
 
-## Production Build (GitHub Pages)
+## Production Build (GitHub Pages Static Export)
 
 ```bash
 npm run typecheck

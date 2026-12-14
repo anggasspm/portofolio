@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ArrowDownToLine } from 'lucide-react';
 
 export default function Navbar() {
   const [timeStr, setTimeStr] = useState<string>('');
@@ -19,54 +20,67 @@ export default function Navbar() {
         setTimeStr('UTC+7');
       }
     };
-
     updateClock();
-    const timer = setInterval(updateClock, 30_000);
-    return () => clearInterval(timer);
+    const id = setInterval(updateClock, 30_000);
+    return () => clearInterval(id);
   }, []);
 
   return (
-    <header className="w-full px-6 py-7 md:px-12 lg:px-16">
-      <div className="flex items-center justify-between gap-6 text-[14px] text-ink">
-        {/* Subtle Dennis Snellenberg inspired shifting wordmark */}
+    <header className="sticky top-0 z-40 border-b border-ink/20 bg-paper/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-12 max-w-[1360px] items-center justify-between px-4 sm:px-8 lg:px-12">
+        {/* Left Dossier File Number */}
         <a
           href="#top"
-          className="group inline-flex items-center gap-1.5 font-normal tracking-[-0.01em]"
+          className="flex items-center gap-3 font-mono text-[11.5px] tracking-[0.04em] text-ink"
         >
-          <span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-[360deg]">
-            ©
-          </span>
-          <span className="relative inline-block h-[20px] overflow-hidden">
-            <span className="block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
-              Code by Anggas
-            </span>
-            <span
-              aria-hidden="true"
-              className="block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full"
-            >
-              Anggas Putra
-            </span>
-          </span>
+          <span className="font-semibold text-stamp">AP-2026</span>
+          <span className="hidden h-3 w-[1px] bg-ink/20 sm:inline-block" />
+          <span className="hidden text-ink-muted sm:inline">ANGGAS PUTRA · DOSSIER</span>
         </a>
 
-        {/* Minimal right navigation — pure typography, zero boxes */}
-        <div className="flex items-center gap-7 sm:gap-10">
+        {/* Center Printed Index Navigation */}
+        <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
+          <a
+            href="#specimens"
+            className="ink-link font-mono text-[11.5px] tracking-[0.04em] text-ink-muted hover:text-ink"
+          >
+            01 Specimens
+          </a>
+          <a
+            href="#record"
+            className="ink-link font-mono text-[11.5px] tracking-[0.04em] text-ink-muted hover:text-ink"
+          >
+            02 Record
+          </a>
+          <a
+            href="#capabilities"
+            className="ink-link font-mono text-[11.5px] tracking-[0.04em] text-ink-muted hover:text-ink"
+          >
+            03 Capabilities
+          </a>
+          <a
+            href="#contact"
+            className="ink-link font-mono text-[11.5px] tracking-[0.04em] text-ink-muted hover:text-ink"
+          >
+            04 Contact
+          </a>
+        </nav>
+
+        {/* Right Live Clock & Direct CV Stamp Link */}
+        <div className="flex items-center gap-4">
           {timeStr && (
-            <span className="hidden font-mono text-[12px] text-ink-muted tabular-nums md:inline">
-              Jakarta, {timeStr}
+            <span className="hidden font-mono text-[11px] text-ink-faint tabular-nums lg:inline">
+              JKT · {timeStr}
             </span>
           )}
-          <nav aria-label="Primary navigation" className="flex items-center gap-6 sm:gap-8">
-            <a href="#work" className="editorial-link text-[14px] text-ink">
-              Work
-            </a>
-            <a href="#about" className="editorial-link text-[14px] text-ink">
-              About
-            </a>
-            <a href="#contact" className="editorial-link text-[14px] text-ink">
-              Contact
-            </a>
-          </nav>
+          <a
+            href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`}
+            download="CV_Anggas_FullStackDev.pdf"
+            className="inline-flex items-center gap-1.5 border border-stamp/70 bg-stamp/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.06em] text-stamp transition-colors hover:bg-stamp hover:text-paper-sheet"
+          >
+            <span>CV.PDF</span>
+            <ArrowDownToLine className="h-3 w-3" />
+          </a>
         </div>
       </div>
     </header>

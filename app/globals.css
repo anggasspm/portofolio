@@ -4,22 +4,22 @@
 
 :root {
   color-scheme: light;
-  --canvas: #ecebe7;
-  --ink: #141413;
-  --ink-muted: #666560;
-  --hairline: rgba(20, 20, 19, 0.14);
-  --cobalt: #2a48ff;
+  --paper: #f4f1ea;
+  --paper-matte: #eae5da;
+  --ink: #151412;
+  --ink-muted: #5d5a53;
+  --stamp: #c23424;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--canvas);
+    background-color: var(--paper);
     color: var(--ink);
   }
 
   body {
-    background-color: var(--canvas);
+    background-color: var(--paper);
     color: var(--ink);
     font-feature-settings: 'ss01', 'cv01';
     -webkit-font-smoothing: antialiased;
@@ -27,14 +27,31 @@
   }
 }
 
-/* Crisp underline hover sweep (classic Awwwards editorial link) */
-.editorial-link {
+/* Tactile physical archival rubber stamp */
+.dossier-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1.5px solid var(--stamp);
+  padding: 0.22rem 0.6rem;
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--stamp);
+  background-color: rgba(194, 52, 36, 0.045);
+  box-shadow: inset 0 0 0 1px rgba(194, 52, 36, 0.22);
+}
+
+/* Clean editorial link underline */
+.ink-link {
   position: relative;
   display: inline-flex;
   align-items: center;
 }
 
-.editorial-link::after {
+.ink-link::after {
   content: '';
   position: absolute;
   left: 0;
@@ -44,70 +61,56 @@
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.editorial-link:hover::after {
+.ink-link:hover::after {
   transform: scaleX(1);
   transform-origin: left;
 }
 
-/* Smooth slide-over drawer entrance */
-@keyframes drawerSlideIn {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes fadeOverlayIn {
+/* Smooth inline dossier accordion animation */
+@keyframes sheetUnfold {
   from {
     opacity: 0;
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.animate-drawer-in {
-  animation: drawerSlideIn 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.animate-unfold {
+  animation: sheetUnfold 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.animate-overlay-in {
-  animation: fadeOverlayIn 240ms ease-out forwards;
-}
-
-/* Clean custom selection */
 ::selection {
-  background-color: #141413;
-  color: #ecebe7;
+  background-color: #c23424;
+  color: #faf8f3;
 }
 
-/* Subtle light scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #ecebe7;
+  background: #f4f1ea;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(20, 20, 19, 0.18);
+  background: rgba(21, 20, 18, 0.2);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(20, 20, 19, 0.35);
+  background: rgba(21, 20, 18, 0.38);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-drawer-in,
-  .animate-overlay-in {
+  .animate-unfold {
     animation: none;
   }
 }

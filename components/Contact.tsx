@@ -1,15 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
-import MagneticButton from './MagneticButton';
+import { ArrowDownToLine, ArrowUpRight, Check, Copy } from 'lucide-react';
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
   const [timeStr, setTimeStr] = useState('');
 
   useEffect(() => {
-    const updateTime = () => {
+    const updateClock = () => {
       try {
         const formatted = new Intl.DateTimeFormat('en-GB', {
           timeZone: 'Asia/Jakarta',
@@ -22,8 +21,8 @@ export default function Contact() {
         setTimeStr('UTC+7');
       }
     };
-    updateTime();
-    const id = setInterval(updateTime, 30_000);
+    updateClock();
+    const id = setInterval(updateClock, 30_000);
     return () => clearInterval(id);
   }, []);
 
@@ -36,102 +35,120 @@ export default function Contact() {
   };
 
   return (
-    <footer
-      id="contact"
-      className="bg-ink text-stone-canvas px-6 pb-10 pt-24 md:px-12 md:pt-36 lg:px-16"
-    >
-      <div className="mx-auto max-w-[1440px]">
-        {/* Colossal Closing Statement */}
-        <h2 className="text-[clamp(44px,8.6vw,132px)] font-normal leading-[0.94] tracking-[-0.045em] text-stone-canvas">
-          Let&apos;s work
-          <br />
-          together
-        </h2>
+    <footer id="contact" className="border-t-[2px] border-ink bg-ink text-paper">
+      <div className="mx-auto max-w-[1360px] px-4 pb-12 pt-16 sm:px-8 md:pt-24 lg:px-12">
+        {/* Top Sign-Off Register */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-paper/15 pb-5">
+          <div className="font-mono text-[11px] tracking-[0.12em] text-paper/60 uppercase">
+            Section 04 — Dispatch &amp; Sign-Off · File AP-2026
+          </div>
+          <span className="inline-flex items-center border-[1.5px] border-[#E05242] bg-[#E05242]/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold tracking-[0.13em] text-[#F17A6D] uppercase -rotate-1">
+            Available · Internships &amp; Full-Time
+          </span>
+        </div>
 
-        {/* Architectural Rule with Sculptural Overlapping Magnetic Circle */}
-        <div className="relative mt-16 border-t border-stone-canvas/20 pt-14 md:mt-20 md:pt-16">
-          <div className="mb-10 md:absolute md:-top-[72px] md:right-12 md:mb-0">
-            <MagneticButton
-              href="mailto:anggasspm@gmail.com"
-              strength={0.34}
-              className="inline-flex h-36 w-36 items-center justify-center rounded-full bg-cobalt text-[14px] font-medium tracking-[-0.01em] text-white transition-colors duration-300 hover:bg-cobalt-hover"
-            >
-              Get in touch
-            </MagneticButton>
+        {/* Main Closing Typography + Printed Contact Ledger */}
+        <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <h2 className="text-[clamp(40px,7.2vw,104px)] font-normal leading-[0.95] tracking-[-0.045em] text-paper">
+              Let&apos;s build
+              <br />
+              something reliable.
+            </h2>
+            <p className="mt-6 max-w-[46ch] text-[15px] leading-[1.7] text-paper/65">
+              Interested in backend, full-stack, applied AI, or privacy-first web engineering
+              teams. Reach out directly or download the PDF résumé.
+            </p>
           </div>
 
-          {/* Minimal Outline Pill Actions */}
-          <div className="flex flex-wrap items-center gap-3.5">
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              className="inline-flex items-center gap-2.5 rounded-full border border-stone-canvas/25 px-6 py-3.5 text-[14px] text-stone-canvas transition-colors hover:border-stone-canvas hover:bg-stone-canvas hover:text-ink"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-4 w-4" />
-                  Copied anggasspm@gmail.com
-                </>
-              ) : (
-                <span>anggasspm@gmail.com</span>
-              )}
-            </button>
+          {/* Crisp Ruled Contact Table */}
+          <div className="lg:col-span-5">
+            <div className="divide-y divide-paper/15 border-y border-paper/20">
+              <div className="flex items-center justify-between gap-3 py-4">
+                <div>
+                  <div className="font-mono text-[10px] tracking-[0.12em] text-paper/45 uppercase">
+                    Direct Email
+                  </div>
+                  <a
+                    href="mailto:anggasspm@gmail.com"
+                    className="ink-link mt-1 text-[15px] font-medium text-paper"
+                  >
+                    anggasspm@gmail.com
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 font-mono text-[11px] text-paper transition-colors hover:border-paper hover:bg-paper hover:text-ink"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy
+                    </>
+                  )}
+                </button>
+              </div>
 
-            <a
-              href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`}
-              download="CV_Anggas_FullStackDev.pdf"
-              className="inline-flex items-center gap-2 rounded-full border border-stone-canvas/25 px-6 py-3.5 text-[14px] text-stone-canvas transition-colors hover:border-stone-canvas hover:bg-stone-canvas hover:text-ink"
-            >
-              <span>Download CV (PDF)</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
+              <div className="flex items-center justify-between gap-3 py-4">
+                <div>
+                  <div className="font-mono text-[10px] tracking-[0.12em] text-paper/45 uppercase">
+                    Curriculum Vitae
+                  </div>
+                  <div className="mt-1 text-[14px] text-paper/85">CV_Anggas_FullStackDev.pdf</div>
+                </div>
+                <a
+                  href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`}
+                  download="CV_Anggas_FullStackDev.pdf"
+                  className="inline-flex items-center gap-1.5 border border-[#E05242] bg-[#C23424] px-3.5 py-1.5 font-mono text-[11px] font-medium text-paper-sheet transition-opacity hover:opacity-90"
+                >
+                  <ArrowDownToLine className="h-3.5 w-3.5" />
+                  Download
+                </a>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 py-4">
+                <div className="font-mono text-[10px] tracking-[0.12em] text-paper/45 uppercase">
+                  External Profiles
+                </div>
+                <div className="flex items-center gap-5 font-mono text-[12px]">
+                  <a
+                    href="https://github.com/anggasspm"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ink-link text-paper"
+                  >
+                    GitHub
+                    <ArrowUpRight className="ml-0.5 h-3.5 w-3.5" />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/anggasspm"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ink-link text-paper"
+                  >
+                    LinkedIn
+                    <ArrowUpRight className="ml-0.5 h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Whisper-Quiet Bottom Rail */}
-        <div className="mt-24 flex flex-col justify-between gap-8 border-t border-stone-canvas/15 pt-8 text-[13px] sm:flex-row sm:items-end md:mt-32">
-          <div className="flex flex-wrap gap-10">
-            <div>
-              <div className="text-[11px] tracking-[0.06em] text-stone-canvas/45 uppercase">
-                Edition
-              </div>
-              <div className="mt-1.5 text-stone-canvas/90">2026 © Anggas Putra</div>
-            </div>
-            <div>
-              <div className="text-[11px] tracking-[0.06em] text-stone-canvas/45 uppercase">
-                Local Time
-              </div>
-              <div className="mt-1.5 font-mono text-[12.5px] text-stone-canvas/90 tabular-nums">
-                {timeStr || 'Jakarta, UTC+7'}
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div className="text-[11px] tracking-[0.06em] text-stone-canvas/45 uppercase">
-              Socials
-            </div>
-            <div className="mt-1.5 flex items-center gap-6 text-stone-canvas">
-              <a
-                href="https://github.com/anggasspm"
-                target="_blank"
-                rel="noreferrer"
-                className="editorial-link"
-              >
-                GitHub
-              </a>
-              <a
-                href="https://www.linkedin.com/in/anggasspm"
-                target="_blank"
-                rel="noreferrer"
-                className="editorial-link"
-              >
-                LinkedIn
-              </a>
-              <a href="mailto:anggasspm@gmail.com" className="editorial-link">
-                Email
-              </a>
-            </div>
+        {/* Bottom Archival Colophon */}
+        <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-paper/15 pt-6 font-mono text-[11px] text-paper/50">
+          <span>© 2026 I Gusti Bagus Anggas Putra Maheswara · Jakarta, Indonesia</span>
+          <div className="flex items-center gap-5 tabular-nums">
+            <span>{timeStr || 'UTC+7'}</span>
+            <a href="#top" className="text-paper/80 transition-colors hover:text-paper">
+              Back to Cover ↑
+            </a>
           </div>
         </div>
       </div>

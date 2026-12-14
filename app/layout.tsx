@@ -4,9 +4,9 @@ import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Anggas Putra — Full-Stack & Systems Engineer',
+  title: 'Anggas Putra — Engineering Dossier (AP-2026)',
   description:
-    'I Gusti Bagus Anggas Putra Maheswara — Software Engineer building resilient Go systems, privacy-first Hybrid RAG, and local-first Rust WebAssembly software.',
+    'Engineering Dossier of I Gusti Bagus Anggas Putra Maheswara — Full-Stack & Systems Engineer building Go anti-SSRF telemetry, UU PDP Hybrid RAG auditing, and Rust WebAssembly tools.',
 };
 
 export default function RootLayout({
@@ -16,7 +16,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-stone-canvas text-ink font-sans overflow-x-hidden">
+      <body className="bg-paper text-ink font-sans overflow-x-hidden">
         {children}
       </body>
     </html>

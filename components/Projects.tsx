@@ -1,308 +1,235 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, X } from 'lucide-react';
-import { PROJECTS, type ProjectItem } from '@/data/projects';
-import ProjectArtwork from './ProjectArtworks';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Minus, Plus, X } from 'lucide-react';
+import { PROJECTS, type ProjectId } from '@/data/projects';
+import SpecimenPlate from './ProjectArtworks';
 
 export default function Projects() {
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-
-  // Smooth cursor-following floating preview reel (runs rAF ONLY while hovering list)
-  const previewRef = useRef<HTMLDivElement>(null);
-  const cursorBadgeRef = useRef<HTMLDivElement>(null);
-  const targetPos = useRef({ x: 0, y: 0 });
-  const currentPos = useRef({ x: 0, y: 0 });
-  const badgePos = useRef({ x: 0, y: 0 });
-  const rafId = useRef<number | null>(null);
-
-  const isHovering = hoveredIdx !== null;
+  const [expandedId, setExpandedId] = useState<ProjectId | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; caption: string } | null>(null);
 
   useEffect(() => {
-    if (!isHovering) {
-      if (rafId.current !== null) {
-        cancelAnimationFrame(rafId.current);
-        rafId.current = null;
-      }
-      return;
-    }
-
-    const tick = () => {
-      currentPos.current.x += (targetPos.current.x - currentPos.current.x) * 0.14;
-      currentPos.current.y += (targetPos.current.y - currentPos.current.y) * 0.14;
-
-      badgePos.current.x += (targetPos.current.x - badgePos.current.x) * 0.22;
-      badgePos.current.y += (targetPos.current.y - badgePos.current.y) * 0.22;
-
-      if (previewRef.current) {
-        previewRef.current.style.transform = `translate3d(${currentPos.current.x - 195}px, ${currentPos.current.y - 135}px, 0)`;
-      }
-      if (cursorBadgeRef.current) {
-        cursorBadgeRef.current.style.transform = `translate3d(${badgePos.current.x - 38}px, ${badgePos.current.y - 38}px, 0)`;
-      }
-
-      rafId.current = requestAnimationFrame(tick);
-    };
-
-    rafId.current = requestAnimationFrame(tick);
-    return () => {
-      if (rafId.current !== null) {
-        cancelAnimationFrame(rafId.current);
-        rafId.current = null;
-      }
-    };
-  }, [isHovering]);
-
-  useEffect(() => {
-    if (!selectedProject) return;
+    if (!lightbox) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedProject(null);
+      if (e.key === 'Escape') setLightbox(null);
     };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [selectedProject]);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightbox]);
 
-  const handleListMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    targetPos.current = { x: e.clientX, y: e.clientY };
-    if (!isHovering) {
-      currentPos.current = { x: e.clientX, y: e.clientY };
-      badgePos.current = { x: e.clientX, y: e.clientY };
-    }
+  const toggleNotes = (id: ProjectId) => {
+    setExpandedId((prev) => (prev === id ? null : id));
   };
 
-  const activeIndex = hoveredIdx ?? 0;
-
   return (
-    <section id="work" className="px-6 pb-24 pt-6 md:px-12 md:pb-36 lg:px-16">
-      {/* Quiet Swiss Index Header */}
-      <div className="mb-6 flex items-baseline justify-between text-[12px] tracking-[0.06em] text-ink-muted uppercase">
-        <span>Selected Work</span>
-        <span className="font-mono tabular-nums">(04)</span>
+    <section
+      id="specimens"
+      className="mx-auto max-w-[1360px] px-4 pb-20 pt-4 sm:px-8 md:pb-28 lg:px-12"
+    >
+      {/* Section Register Header */}
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-ink/20 pb-4">
+        <div className="flex items-baseline gap-3">
+          <span className="font-mono text-[11.5px] font-semibold tracking-[0.1em] text-stamp uppercase">
+            Section 01
+          </span>
+          <h2 className="text-[22px] font-medium tracking-[-0.025em] text-ink sm:text-[26px]">
+            Selected Engineering Specimens
+          </h2>
+        </div>
+        <span className="font-mono text-[11px] text-ink-muted tabular-nums">
+          04 VERIFIED SYSTEMS · CLICK NOTES TO UNFOLD SPECS
+        </span>
       </div>
 
-      {/* Full-Bleed Typographic Index Rows */}
-      <div
-        onMouseMove={handleListMouseMove}
-        onMouseLeave={() => setHoveredIdx(null)}
-        className="border-t border-ink/15"
-      >
+      {/* 4 Physical Specimen Sheets */}
+      <div className="space-y-16 md:space-y-24">
         {PROJECTS.map((project, idx) => {
-          const isDimmed = hoveredIdx !== null && hoveredIdx !== idx;
-          const isActive = hoveredIdx === idx;
+          const isOpen = expandedId === project.id;
+          const reverseDesktop = idx % 2 === 1;
 
           return (
-            <button
+            <article
               key={project.id}
-              type="button"
-              onMouseEnter={(e) => {
-                targetPos.current = { x: e.clientX, y: e.clientY };
-                if (hoveredIdx === null) {
-                  currentPos.current = { x: e.clientX, y: e.clientY };
-                  badgePos.current = { x: e.clientX, y: e.clientY };
-                }
-                setHoveredIdx(idx);
-              }}
-              onClick={() => setSelectedProject(project)}
-              className={`group block w-full border-b border-ink/15 py-9 text-left transition-opacity duration-300 md:py-12 ${
-                isDimmed ? 'lg:opacity-30' : 'opacity-100'
-              }`}
+              id={`specimen-${project.id}`}
+              className="scroll-mt-20 border-t-[1.5px] border-ink pt-7 md:pt-9"
             >
-              {/* Mobile / Tablet Inline Framed Preview */}
-              <div className="mb-6 aspect-[16/10] w-full overflow-hidden rounded-[4px] lg:hidden">
-                <ProjectArtwork id={project.id} matteBg={project.matteBg} />
-              </div>
-
-              <div className="flex flex-col justify-between gap-3 md:flex-row md:items-baseline">
-                {/* Colossal Neo-Grotesque Project Title */}
-                <div
-                  className={`flex items-baseline gap-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isActive ? 'lg:translate-x-5' : 'lg:translate-x-0'
-                  }`}
-                >
-                  <span className="hidden font-mono text-[12px] text-ink-faint tabular-nums sm:inline">
-                    {project.index}
-                  </span>
-                  <h2 className="text-[clamp(34px,6.2vw,88px)] font-normal leading-[1.02] tracking-[-0.04em] text-ink">
+              {/* Specimen Top Header Line */}
+              <div className="flex flex-wrap items-start justify-between gap-4 pb-6 md:pb-8">
+                <div>
+                  <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-[12px] font-semibold tracking-[0.1em] text-stamp">
+                      {project.fig}
+                    </span>
+                    <span className="font-mono text-[11px] text-ink-faint tabular-nums">
+                      / {project.year}
+                    </span>
+                  </div>
+                  <h3 className="mt-1.5 text-[clamp(30px,4.4vw,52px)] font-medium leading-[1.02] tracking-[-0.038em] text-ink">
                     {project.title}
-                  </h2>
+                  </h3>
+                  <p className="mt-1.5 text-[15px] text-ink-muted">{project.subtitle}</p>
                 </div>
 
-                {/* Right Role & Year */}
-                <div
-                  className={`flex items-baseline justify-between gap-8 text-[14px] text-ink-muted transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:justify-end ${
-                    isActive ? 'lg:-translate-x-5' : 'lg:translate-x-0'
-                  }`}
-                >
-                  <span>{project.role}</span>
-                  <span className="font-mono text-[12px] text-ink-faint tabular-nums">
-                    {project.year}
-                  </span>
+                {/* Archival Red Ink Rubber Stamp */}
+                <div className="pt-1">
+                  <span className={`dossier-stamp ${project.stampTilt}`}>{project.stamp}</span>
                 </div>
               </div>
-            </button>
+
+              {/* Asymmetric 12-Col Specimen Body: Large Always-Visible UI Plate + Spec Ledger */}
+              <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+                {/* 7 cols: Large Framed UI Plate */}
+                <div className={`lg:col-span-7 ${reverseDesktop ? 'lg:order-2' : 'lg:order-1'}`}>
+                  <SpecimenPlate
+                    project={project}
+                    onInspectImage={(src, caption) => setLightbox({ src, caption })}
+                  />
+                </div>
+
+                {/* 5 cols: Printed Engineering Specification Column */}
+                <div
+                  className={`flex flex-col justify-between lg:col-span-5 ${
+                    reverseDesktop ? 'lg:order-1' : 'lg:order-2'
+                  }`}
+                >
+                  <p className="text-[15.5px] leading-[1.68] text-ink/90">{project.summary}</p>
+
+                  {/* Ruled Industrial Key-Value Spec Ledger */}
+                  <dl className="mt-6 divide-y divide-ink/15 border-y border-ink/20">
+                    {project.specs.map((spec) => (
+                      <div
+                        key={spec.key}
+                        className="grid grid-cols-[100px_1fr] gap-3 py-2.5 text-[13px]"
+                      >
+                        <dt className="font-mono text-[10.5px] tracking-[0.1em] text-ink-faint uppercase">
+                          {spec.key}
+                        </dt>
+                        <dd className="font-mono text-[12px] text-ink">{spec.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  {/* Stack Plain Text Line */}
+                  <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-ink-muted">
+                    {project.stack.map((tech, i) => (
+                      <span key={tech}>
+                        {tech}
+                        {i < project.stack.length - 1 ? ' ·' : ''}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Tactile Controls Row */}
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => toggleNotes(project.id)}
+                      aria-expanded={isOpen}
+                      className={`inline-flex items-center gap-2 border px-4 py-2.5 font-mono text-[11.5px] font-medium tracking-[0.04em] transition-colors ${
+                        isOpen
+                          ? 'border-ink bg-ink text-paper-sheet'
+                          : 'border-ink bg-transparent text-ink hover:bg-ink hover:text-paper-sheet'
+                      }`}
+                    >
+                      {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                      {isOpen ? 'Close Architecture Notes' : 'Read Architecture Notes'}
+                    </button>
+
+                    {project.liveUrl ? (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 border border-stamp bg-stamp px-4 py-2.5 font-mono text-[11.5px] font-medium tracking-[0.04em] text-paper-sheet transition-opacity hover:opacity-90"
+                      >
+                        Live Site
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="ink-link px-2 py-2 font-mono text-[11.5px] text-ink-muted hover:text-ink"
+                      >
+                        GitHub
+                        <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Inline Unfolding Architecture Dossier Sheet (Accordion) */}
+              {isOpen && (
+                <div className="animate-unfold mt-8 border border-dashed border-ink/30 bg-paper-sheet p-5 sm:p-8">
+                  <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                    <div className="lg:col-span-4 lg:border-r lg:border-ink/15 lg:pr-8">
+                      <div className="font-mono text-[10.5px] font-semibold tracking-[0.12em] text-stamp uppercase">
+                        Problem Statement
+                      </div>
+                      <p className="mt-3 text-[14.5px] leading-[1.72] text-ink/85">
+                        {project.problem}
+                      </p>
+                    </div>
+
+                    <div className="lg:col-span-8">
+                      <div className="font-mono text-[10.5px] font-semibold tracking-[0.12em] text-ink-muted uppercase">
+                        Key Engineering Decisions
+                      </div>
+                      <ol className="mt-3 space-y-3.5">
+                        {project.decisions.map((decision, i) => (
+                          <li
+                            key={decision}
+                            className="grid grid-cols-[26px_1fr] gap-2.5 text-[14.5px] leading-[1.68] text-ink/90"
+                          >
+                            <span className="font-mono text-[11.5px] font-semibold text-stamp tabular-nums">
+                              0{i + 1}
+                            </span>
+                            <span>{decision}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </article>
           );
         })}
       </div>
 
-      {/* Desktop Floating Cursor-Following Editorial Preview Reel */}
-      <div
-        ref={previewRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-30 hidden h-[270px] w-[390px] lg:block"
-      >
-        <div
-          className={`h-full w-full overflow-hidden rounded-[4px] shadow-[0_30px_80px_rgba(20,20,19,0.22)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            isHovering ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
-          }`}
-        >
-          <div
-            className="h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{ transform: `translateY(-${activeIndex * 100}%)` }}
-          >
-            {PROJECTS.map((project) => (
-              <div key={project.id} className="h-[270px] w-[390px]">
-                <ProjectArtwork id={project.id} matteBg={project.matteBg} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Floating Circular "View" Cursor Pill */}
-      <div
-        ref={cursorBadgeRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-40 hidden h-[76px] w-[76px] lg:block"
-      >
-        <div
-          className={`flex h-full w-full items-center justify-center rounded-full bg-cobalt text-[13px] font-medium text-white transition-all duration-200 ease-out ${
-            isHovering ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
-          }`}
-        >
-          View
-        </div>
-      </div>
-
-      {/* Full-Height Warm Editorial Case Study Drawer */}
-      {selectedProject && (
+      {/* Full-Resolution Image Plate Lightbox */}
+      {lightbox && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="case-study-title"
-          onClick={() => setSelectedProject(null)}
-          className="animate-overlay-in fixed inset-0 z-50 flex justify-end bg-ink/45 backdrop-blur-[2px]"
+          aria-label="Interface preview inspection"
+          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4 backdrop-blur-[2px] sm:p-8"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-drawer-in flex h-full w-full max-w-[680px] flex-col overflow-y-auto bg-[#F4F3EF] text-ink shadow-[-24px_0_80px_rgba(20,20,19,0.2)]"
+            className="animate-unfold w-full max-w-[1160px] border border-paper/20 bg-paper p-3 sm:p-5"
           >
-            {/* Sticky Drawer Top Bar */}
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink/12 bg-[#F4F3EF]/95 px-6 py-5 backdrop-blur-sm sm:px-10">
-              <span className="font-mono text-[12px] text-ink-muted tabular-nums">
-                Case Study {selectedProject.index} / 04
-              </span>
+            <div className="mb-3 flex items-center justify-between gap-4 font-mono text-[11px] text-ink-muted">
+              <span className="truncate">{lightbox.caption}</span>
               <button
                 type="button"
-                onClick={() => setSelectedProject(null)}
-                aria-label="Close case study"
-                className="inline-flex items-center gap-1.5 text-[13px] text-ink-muted transition-colors hover:text-ink"
+                onClick={() => setLightbox(null)}
+                className="inline-flex shrink-0 items-center gap-1 border border-ink/20 px-2.5 py-1 text-ink hover:bg-ink hover:text-paper"
               >
-                <span>Close</span>
-                <X className="h-4 w-4" />
+                <span>ESC</span>
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
-
-            {/* Case Study Body */}
-            <div className="flex-1 px-6 py-9 sm:px-10 sm:py-12">
-              <div className="text-[13px] text-ink-muted">{selectedProject.role}</div>
-              <h3
-                id="case-study-title"
-                className="mt-2 text-[clamp(36px,5.5vw,56px)] font-medium leading-[1.02] tracking-[-0.04em] text-ink"
-              >
-                {selectedProject.title}
-              </h3>
-
-              <p className="mt-5 text-[17px] leading-[1.6] text-ink/85">
-                {selectedProject.summary}
-              </p>
-
-              {/* Framed Artwork Header */}
-              <div className="mt-8 aspect-[16/10] w-full overflow-hidden rounded-[4px]">
-                <ProjectArtwork id={selectedProject.id} matteBg={selectedProject.matteBg} />
-              </div>
-
-              {/* Problem */}
-              <div className="mt-10 border-t border-ink/12 pt-6">
-                <div className="text-[12px] tracking-[0.06em] text-ink-muted uppercase">
-                  Context
-                </div>
-                <p className="mt-3 text-[15px] leading-[1.72] text-ink/80">
-                  {selectedProject.problem}
-                </p>
-              </div>
-
-              {/* Architecture Decisions */}
-              <div className="mt-9 border-t border-ink/12 pt-6">
-                <div className="text-[12px] tracking-[0.06em] text-ink-muted uppercase">
-                  Engineering Decisions
-                </div>
-                <ol className="mt-4 space-y-4">
-                  {selectedProject.decisions.map((decision, i) => (
-                    <li
-                      key={decision}
-                      className="grid grid-cols-[28px_1fr] gap-3 text-[14.5px] leading-[1.68] text-ink/85"
-                    >
-                      <span className="font-mono text-[12px] text-ink-faint tabular-nums">
-                        0{i + 1}
-                      </span>
-                      <span>{decision}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              {/* Stack */}
-              <div className="mt-9 border-t border-ink/12 pt-6">
-                <div className="text-[12px] tracking-[0.06em] text-ink-muted uppercase">
-                  Built With
-                </div>
-                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-ink">
-                  {selectedProject.stack.map((tech) => (
-                    <span key={tech}>{tech}</span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Action Row */}
-              <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-ink/12 pt-8">
-                {selectedProject.liveUrl && (
-                  <a
-                    href={selectedProject.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[14px] font-medium text-stone-canvas transition-colors hover:bg-cobalt hover:text-white"
-                  >
-                    Visit live site
-                    <ArrowUpRight className="h-4 w-4" />
-                  </a>
-                )}
-                <a
-                  href={selectedProject.repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-ink/25 px-6 py-3 text-[14px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-stone-canvas"
-                >
-                  GitHub profile
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={lightbox.src}
+              alt={lightbox.caption}
+              className="max-h-[78vh] w-full border border-ink/15 bg-white object-contain"
+            />
           </div>
         </div>
       )}
