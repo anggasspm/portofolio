@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowDownToLine, ArrowUpRight, Check, Copy } from 'lucide-react';
+import { ScrollReveal, StampReveal } from './MotionPrimitives';
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
@@ -35,21 +36,23 @@ export default function Contact() {
   };
 
   return (
-    <footer id="contact" className="border-t-[2px] border-ink bg-ink text-paper">
-      <div className="mx-auto max-w-[1360px] px-4 pb-12 pt-16 sm:px-8 md:pt-24 lg:px-12">
+    <footer id="contact" className="scroll-mt-20 border-t-[2px] border-ink bg-ink text-paper">
+      <div className="mx-auto max-w-[1360px] px-4 pb-12 pt-20 sm:px-8 md:pt-28 lg:px-12">
         {/* Top Sign-Off Register */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-paper/15 pb-5">
           <div className="font-mono text-[11px] tracking-[0.12em] text-paper/60 uppercase">
             Section 04 — Dispatch &amp; Sign-Off · File AP-2026
           </div>
-          <span className="inline-flex items-center border-[1.5px] border-[#E05242] bg-[#E05242]/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold tracking-[0.13em] text-[#F17A6D] uppercase -rotate-1">
-            Available · Internships &amp; Full-Time
-          </span>
+          <StampReveal delayMs={160}>
+            <span className="inline-flex items-center border-[1.5px] border-[#E05242] bg-[#E05242]/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold tracking-[0.13em] text-[#F17A6D] uppercase -rotate-1">
+              Available · Internships &amp; Full-Time
+            </span>
+          </StampReveal>
         </div>
 
         {/* Main Closing Typography + Printed Contact Ledger */}
         <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
+          <ScrollReveal yOffset={24} className="lg:col-span-7">
             <h2 className="text-[clamp(40px,7.2vw,104px)] font-normal leading-[0.95] tracking-[-0.045em] text-paper">
               Let&apos;s build
               <br />
@@ -59,10 +62,10 @@ export default function Contact() {
               Interested in backend, full-stack, applied AI, or privacy-first web engineering
               teams. Reach out directly or download the PDF résumé.
             </p>
-          </div>
+          </ScrollReveal>
 
           {/* Crisp Ruled Contact Table */}
-          <div className="lg:col-span-5">
+          <ScrollReveal delayMs={110} yOffset={20} className="lg:col-span-5">
             <div className="divide-y divide-paper/15 border-y border-paper/20">
               <div className="flex items-center justify-between gap-3 py-4">
                 <div>
@@ -79,7 +82,7 @@ export default function Contact() {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 font-mono text-[11px] text-paper transition-colors hover:border-paper hover:bg-paper hover:text-ink"
+                  className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 font-mono text-[11px] text-paper transition-all hover:border-paper hover:bg-paper hover:text-ink active:scale-[0.97]"
                 >
                   {copied ? (
                     <>
@@ -105,7 +108,7 @@ export default function Contact() {
                 <a
                   href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/CV_Anggas.pdf`}
                   download="CV_Anggas_FullStackDev.pdf"
-                  className="inline-flex items-center gap-1.5 border border-[#E05242] bg-[#C23424] px-3.5 py-1.5 font-mono text-[11px] font-medium text-paper-sheet transition-opacity hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 border border-[#E05242] bg-[#C23424] px-3.5 py-1.5 font-mono text-[11px] font-medium text-paper-sheet transition-all hover:opacity-90 active:scale-[0.97]"
                 >
                   <ArrowDownToLine className="h-3.5 w-3.5" />
                   Download
@@ -138,7 +141,7 @@ export default function Contact() {
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
 
         {/* Bottom Archival Colophon */}

@@ -1,3 +1,5 @@
+import { DrawRule, ScrollReveal, StampReveal } from './MotionPrimitives';
+
 const RECORD_ROWS = [
   {
     period: '2024 — 2028',
@@ -55,55 +57,59 @@ export default function About() {
       {/* Section 02 — Academic & Operational Service Record */}
       <section
         id="record"
-        className="mx-auto max-w-[1360px] px-4 pb-20 pt-6 sm:px-8 md:pb-24 lg:px-12"
+        className="mx-auto max-w-[1360px] scroll-mt-24 px-4 pb-20 pt-6 sm:px-8 md:pb-24 lg:px-12"
       >
-        <div className="border-t-[1.5px] border-ink pt-7">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-ink/20 pb-4">
-            <div className="flex items-baseline gap-3">
-              <span className="font-mono text-[11.5px] font-semibold tracking-[0.1em] text-stamp uppercase">
-                Section 02
+        <DrawRule className="h-[1.5px] bg-ink" />
+        <div className="pt-7">
+          <ScrollReveal>
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-ink/20 pb-4">
+              <div className="flex items-baseline gap-3">
+                <span className="font-mono text-[11.5px] font-semibold tracking-[0.1em] text-stamp uppercase">
+                  Section 02
+                </span>
+                <h2 className="text-[22px] font-medium tracking-[-0.025em] text-ink sm:text-[26px]">
+                  Academic &amp; Operational Record
+                </h2>
+              </div>
+              <span className="font-mono text-[11px] text-ink-muted">
+                I GUSTI BAGUS ANGGAS PUTRA MAHESWARA
               </span>
-              <h2 className="text-[22px] font-medium tracking-[-0.025em] text-ink sm:text-[26px]">
-                Academic &amp; Operational Record
-              </h2>
             </div>
-            <span className="font-mono text-[11px] text-ink-muted">
-              I GUSTI BAGUS ANGGAS PUTRA MAHESWARA
-            </span>
-          </div>
+          </ScrollReveal>
 
           {/* Printed Ledger Table */}
           <div className="divide-y divide-ink/15 border-b border-ink/20">
-            {RECORD_ROWS.map((row) => (
-              <div
-                key={row.role}
-                className="grid grid-cols-1 gap-4 py-7 lg:grid-cols-12 lg:items-start"
-              >
-                <div className="font-mono text-[11.5px] tracking-[0.06em] text-ink-faint tabular-nums lg:col-span-2">
-                  {row.period}
-                </div>
+            {RECORD_ROWS.map((row, idx) => (
+              <ScrollReveal key={row.role} delayMs={idx * 70} yOffset={16}>
+                <div className="grid grid-cols-1 gap-4 py-7 lg:grid-cols-12 lg:items-start">
+                  <div className="font-mono text-[11.5px] tracking-[0.06em] text-ink-faint tabular-nums lg:col-span-2">
+                    {row.period}
+                  </div>
 
-                <div className="lg:col-span-4">
-                  <h3 className="text-[20px] font-medium tracking-[-0.02em] text-ink">
-                    {row.role}
-                  </h3>
-                  <div className="mt-1 font-mono text-[12px] text-ink-muted">{row.org}</div>
-                </div>
+                  <div className="lg:col-span-4">
+                    <h3 className="text-[20px] font-medium tracking-[-0.02em] text-ink">
+                      {row.role}
+                    </h3>
+                    <div className="mt-1 font-mono text-[12px] text-ink-muted">{row.org}</div>
+                  </div>
 
-                <p className="text-[14.5px] leading-[1.68] text-ink/80 lg:col-span-4">
-                  {row.note}
-                </p>
+                  <p className="text-[14.5px] leading-[1.68] text-ink/80 lg:col-span-4">
+                    {row.note}
+                  </p>
 
-                <div className="flex lg:col-span-2 lg:justify-end">
-                  {row.stamp ? (
-                    <span className="dossier-stamp -rotate-1">{row.classification}</span>
-                  ) : (
-                    <span className="border border-ink/20 px-2.5 py-1 font-mono text-[10.5px] tracking-[0.1em] text-ink-muted uppercase">
-                      {row.classification}
-                    </span>
-                  )}
+                  <div className="flex lg:col-span-2 lg:justify-end">
+                    {row.stamp ? (
+                      <StampReveal delayMs={180}>
+                        <span className="dossier-stamp -rotate-1">{row.classification}</span>
+                      </StampReveal>
+                    ) : (
+                      <span className="border border-ink/20 px-2.5 py-1 font-mono text-[10.5px] tracking-[0.1em] text-ink-muted uppercase">
+                        {row.classification}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -112,39 +118,44 @@ export default function About() {
       {/* Section 03 — Technical Capabilities Specification */}
       <section
         id="capabilities"
-        className="mx-auto max-w-[1360px] px-4 pb-24 pt-4 sm:px-8 md:pb-32 lg:px-12"
+        className="mx-auto max-w-[1360px] scroll-mt-24 px-4 pb-24 pt-4 sm:px-8 md:pb-32 lg:px-12"
       >
-        <div className="border-t-[1.5px] border-ink pt-7">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-ink/20 pb-4">
-            <div className="flex items-baseline gap-3">
-              <span className="font-mono text-[11.5px] font-semibold tracking-[0.1em] text-stamp uppercase">
-                Section 03
+        <DrawRule className="h-[1.5px] bg-ink" />
+        <div className="pt-7">
+          <ScrollReveal>
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-ink/20 pb-4">
+              <div className="flex items-baseline gap-3">
+                <span className="font-mono text-[11.5px] font-semibold tracking-[0.1em] text-stamp uppercase">
+                  Section 03
+                </span>
+                <h2 className="text-[22px] font-medium tracking-[-0.025em] text-ink sm:text-[26px]">
+                  Technical Capabilities
+                </h2>
+              </div>
+              <span className="font-mono text-[11px] text-ink-muted">
+                END-TO-END OWNERSHIP · ZERO BLOAT
               </span>
-              <h2 className="text-[22px] font-medium tracking-[-0.025em] text-ink sm:text-[26px]">
-                Technical Capabilities
-              </h2>
             </div>
-            <span className="font-mono text-[11px] text-ink-muted">
-              END-TO-END OWNERSHIP · ZERO BLOAT
-            </span>
-          </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
-            {CAPABILITY_BLOCKS.map((block) => (
-              <div key={block.roman} className="border-t border-ink/20 pt-5">
-                <div className="flex items-baseline justify-between">
-                  <span className="font-mono text-[12px] font-semibold text-stamp">
-                    {block.roman}
-                  </span>
+            {CAPABILITY_BLOCKS.map((block, idx) => (
+              <ScrollReveal key={block.roman} delayMs={idx * 90} yOffset={18}>
+                <div className="border-t border-ink/20 pt-5">
+                  <div className="flex items-baseline justify-between">
+                    <span className="font-mono text-[12px] font-semibold text-stamp">
+                      {block.roman}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-[23px] font-medium tracking-[-0.025em] text-ink">
+                    {block.title}
+                  </h3>
+                  <p className="mt-3 text-[14.5px] leading-[1.7] text-ink-muted">{block.detail}</p>
+                  <div className="mt-5 border-t border-ink/15 pt-3 font-mono text-[11px] leading-[1.7] text-ink/80">
+                    {block.items}
+                  </div>
                 </div>
-                <h3 className="mt-3 text-[23px] font-medium tracking-[-0.025em] text-ink">
-                  {block.title}
-                </h3>
-                <p className="mt-3 text-[14.5px] leading-[1.7] text-ink-muted">{block.detail}</p>
-                <div className="mt-5 border-t border-ink/15 pt-3 font-mono text-[11px] leading-[1.7] text-ink/80">
-                  {block.items}
-                </div>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
