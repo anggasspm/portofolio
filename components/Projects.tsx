@@ -134,6 +134,7 @@ export default function Projects() {
         >
           <LiquidGlass
             variant="shell"
+            backdrop="overlay"
             radius={24}
             elevated
             scrollable
@@ -249,7 +250,9 @@ export default function Projects() {
         >
           <LiquidGlass
             variant="shell"
+            backdrop="overlay"
             radius={20}
+            elevated
             onClick={(e) => e.stopPropagation()}
             className="animate-modal-calm w-full max-w-[1120px]"
             contentClassName="p-4 sm:p-5"

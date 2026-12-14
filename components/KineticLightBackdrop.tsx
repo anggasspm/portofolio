@@ -181,31 +181,32 @@ const GLASS_ELEMENT_SHADER = /* glsl */ `
     float mask = smoothstep(0.0, 1.35 * pxScale, d);
 
     vec2 n = roundedBoxNormal(p, halfSize, radiusPx);
-    float u = clamp(d / bevelPx, 0.0, 1.0);
 
-    // True C1-smooth physical quarter-dome Snell slope:
-    // strong optical refraction & wrap right along the curved outer glass lip, smoothly zero at flat interior.
-    float tEdge = 1.0 - u;
-    float domeSmooth = tEdge * tEdge * (3.0 - 2.0 * tEdge);
-    float bevelSlope = domeSmooth * (0.42 + 0.58 * tEdge);
+    // 100% C-infinity smooth exponential optical dome decay (ZERO cutoff threshold -> ZERO inner box seam!)
+    float falloff = max(bevelPx * 0.44, 2.5 * pxScale);
+    float bevelSlope = exp(-d / falloff);
 
     // Exact corresponding UV on the background liquid-chrome fluid
     vec2 localUv = localPx / uBoxSize;
     vec2 baseSceneUv = uBoxSceneRect.xy + localUv * uBoxSceneRect.zw;
 
-    // Subtle convex dome lens magnification across the face
-    vec2 domeShiftPx = (p / max(min(halfSize.x, halfSize.y), 1.0)) * (3.8 * pxScale * (1.0 - 0.45 * isShell));
+    // Subtle continuous convex dome lens magnification across the entire glass face
+    vec2 domeShiftPx = (p / max(min(halfSize.x, halfSize.y), 1.0)) * (3.6 * pxScale * (1.0 - 0.45 * isShell));
     vec2 domeUv = baseSceneUv - domeShiftPx / uSceneRes;
 
-    // Snell refraction + 7-wavelength continuous spectral dispersion in scene UV units
-    float bendPx = bevelSlope * mix(20.0, 32.0, isShell) * pxScale;
-    float dispPx = bevelSlope * mix(10.0, 15.5, isShell) * pxScale;
+    // Smooth Snell refraction + 7-wavelength continuous spectral dispersion
+    float bendPx = bevelSlope * mix(20.0, 30.0, isShell) * pxScale;
+    float dispPx = bevelSlope * mix(9.5, 14.5, isShell) * pxScale;
     vec2 nUv = n / uSceneRes;
 
+    // Continuous saturation & gain curves (EXACTLY 1.0 & 1.03 in interior -> 0.000% jump across threshold!)
+    float satBoost = mix(1.0, 1.56, smoothstep(0.0, 0.55, bevelSlope));
+    float gainBoost = mix(1.03, 1.10, bevelSlope);
+
     vec3 glassCol;
-    if (bevelSlope > 0.005) {
+    if (bevelSlope > 0.008) {
       // 7-wavelength continuous spectrum (Ruby -> Scarlet -> Amber -> Emerald -> Aqua -> Cyan -> Cobalt)
-      // Channel sums equal exactly (1.0, 1.0, 1.0) so un-dispersed flat zones stay 100% color-neutral!
+      // Channel sums equal exactly (1.0, 1.0, 1.0) so un-dispersed zones stay 100% color-neutral!
       vec3 c0 = sampleScene(domeUv - nUv * (bendPx + dispPx * 1.00));
       vec3 c1 = sampleScene(domeUv - nUv * (bendPx + dispPx * 0.66));
       vec3 c2 = sampleScene(domeUv - nUv * (bendPx + dispPx * 0.33));
@@ -223,42 +224,42 @@ const GLASS_ELEMENT_SHADER = /* glsl */ `
         c5 * vec3(0.00, 0.08, 0.32) +
         c6 * vec3(0.04, 0.00, 0.36);
 
-      // Silky gem-like prism boost strictly on refracted bevel highlights
       float luma = dot(dispersed, vec3(0.299, 0.587, 0.114));
-      glassCol = mix(vec3(luma), dispersed, 1.72) * 1.12;
+      glassCol = mix(vec3(luma), dispersed, satBoost) * gainBoost;
     } else {
-      // Crystal-clear smooth interior (0.65px micro-softening, zero fog)
-      vec2 s = vec2(0.65 * pxScale) / uSceneRes;
+      // Crystal-clear smooth interior (matches gainBoost=1.03 & satBoost=1.00 seamlessly!)
+      vec2 s = vec2(0.60 * pxScale) / uSceneRes;
       glassCol = (
         sampleScene(domeUv + vec2(s.x, s.y)) +
         sampleScene(domeUv + vec2(-s.x, s.y)) +
         sampleScene(domeUv + vec2(s.x, -s.y)) +
         sampleScene(domeUv + vec2(-s.x, -s.y))
-      ) * 0.25 * 1.05;
+      ) * 0.25 * 1.03;
     }
 
-    // Smooth optical obsidian glass tint for crystal text readability
-    float tintAlpha = mix(0.24, 0.34, isShell);
-    glassCol = mix(glassCol, vec3(0.018, 0.032, 0.072), tintAlpha);
+    // Consistent smoked optical obsidian tint so white text remains razor-readable even over bright chrome crests
+    float tintAlpha = mix(0.30, 0.36, isShell);
+    glassCol = mix(glassCol, vec3(0.016, 0.028, 0.064), tintAlpha);
 
-    // Internal curved-glass optical Fresnel caustics (pairs cleanly with crisp 1px CSS outer rim)
-    float rimThin = pow(1.0 - clamp(d / (2.6 * pxScale), 0.0, 1.0), 2.2);
-    float rimSheen = pow(1.0 - clamp(d / (14.0 * pxScale), 0.0, 1.0), 2.6);
+    // Continuous exponential Fresnel caustics (no cutoff ring!)
+    float rimThin = exp(-d / (1.5 * pxScale));
+    float rimSheen = exp(-d / (7.5 * pxScale));
 
     float topLight = clamp(dot(n, normalize(vec2(-0.26, 0.96))), 0.0, 1.0);
     float bottomCaustic = clamp(dot(n, normalize(vec2(0.30, -0.95))), 0.0, 1.0);
-    float sideGlint = pow(abs(n.x), 3.0) * 0.40;
+    float sideGlint = pow(abs(n.x), 3.0) * 0.38;
 
     vec3 rimCol =
-      vec3(0.95, 0.98, 1.00) * (rimThin * (0.16 + 0.50 * topLight + 0.24 * sideGlint)) +
-      vec3(0.84, 0.92, 1.00) * (rimSheen * (0.05 + 0.18 * topLight)) +
-      vec3(0.68, 0.86, 1.00) * (rimThin * 0.34 * bottomCaustic + rimSheen * 0.12 * bottomCaustic);
+      vec3(0.95, 0.98, 1.00) * (rimThin * (0.14 + 0.44 * topLight + 0.22 * sideGlint)) +
+      vec3(0.84, 0.92, 1.00) * (rimSheen * (0.04 + 0.14 * topLight)) +
+      vec3(0.68, 0.86, 1.00) * (rimThin * 0.30 * bottomCaustic + rimSheen * 0.09 * bottomCaustic);
 
     glassCol += rimCol;
 
-    // When scrolled over opaque HTML cards (uRimOnly > 0), keep ONLY the silky prismatic bevel rim
-    // translucent while native CSS backdrop-filter cleanly frosts the HTML content in the center!
-    float finalAlpha = mask * mix(1.0, clamp(bevelSlope * 0.72 + rimThin * 0.65, 0.0, 0.82), uRimOnly);
+    // For floating overlays (Navbar, MusicPlayer, Drawers, Modals), keep center 100% transparent (alpha -> 0)
+    // so REAL underlying HTML cards & background shine straight through, while smoothly gleaming along the curved rim!
+    float rimAlpha = clamp(pow(bevelSlope, 1.8) * 0.44 + rimThin * 0.42, 0.0, 0.66);
+    float finalAlpha = mask * mix(1.0, rimAlpha, uRimOnly);
 
     // Premultiplied alpha output for zero-halo GPU Canvas2D drawImage compositing
     gl_FragColor = vec4(glassCol * finalAlpha, finalAlpha);
@@ -475,10 +476,10 @@ export default function KineticLightBackdrop() {
         const effRadiusCss = Math.min(entry.radius, minDimCss * 0.5);
         const bevelCss =
           entry.variant === 'pill'
-            ? Math.min(13.5, minDimCss * 0.31)
-            : Math.min(24, minDimCss * 0.17);
+            ? Math.min(16, minDimCss * 0.36)
+            : Math.min(28, minDimCss * 0.20);
 
-        const rimOnly = entry.elevated || entry.frost === 'medium' ? 1.0 : 0.0;
+        const rimOnly = entry.rimOnly ? 1.0 : 0.0;
 
         gl.uniform2f(glassVpOrigin, 0, vpY);
         gl.uniform2f(glassBoxSize, dstW, dstH);

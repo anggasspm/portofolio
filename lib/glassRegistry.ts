@@ -3,8 +3,8 @@ export interface GlassRegistration {
   canvas: HTMLCanvasElement;
   variant: 'pill' | 'shell';
   radius: number;
-  elevated: boolean;
-  frost: 'none' | 'subtle' | 'medium';
+  /** true = only render translucent outer Fresnel/prismatic rim (lets real HTML cards shine through center) */
+  rimOnly: boolean;
 }
 
 const activeGlassElements = new Set<GlassRegistration>();

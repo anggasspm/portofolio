@@ -69,9 +69,9 @@ export default function MusicPlayer() {
     >
       <LiquidGlass
         variant={expanded ? 'shell' : 'pill'}
+        backdrop="overlay"
         radius={expanded ? 24 : 9999}
         elevated={expanded}
-        frost={expanded ? 'none' : 'subtle'}
         className="w-full"
       >
         {/* Expandable Spotify Embed: collapses both height AND width when minimized so mobile pill stays compact */}

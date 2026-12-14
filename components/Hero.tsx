@@ -62,7 +62,7 @@ export default function Hero() {
               <button
                 type="button"
                 onClick={() => scrollToSection('contact')}
-                className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[13.5px] font-medium tracking-[-0.01em] text-[#f8fbff] transition-colors [text-shadow:0_1px_8px_rgba(3,5,14,0.92)] hover:bg-white/[0.08] sm:px-6"
+                className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[13.5px] font-medium tracking-[-0.01em] text-[#f8fbff] transition-colors [text-shadow:0_1px_12px_rgba(2,5,14,0.98),0_0_4px_rgba(2,5,14,0.95)] hover:bg-white/[0.08] sm:px-6"
               >
                 Contact
               </button>
@@ -110,7 +110,7 @@ export default function Hero() {
               ))}
             </div>
 
-            <div className="flex items-center justify-between border-t border-white/15 bg-[#04070f]/45 px-4 py-3 font-mono text-[10px] text-[#c2d0e4] sm:px-5 sm:text-[10.5px]">
+            <div className="flex items-center justify-between border-t border-white/14 bg-white/[0.02] px-4 py-3 font-mono text-[10px] text-[#cfdbee] [text-shadow:0_1px_8px_rgba(3,5,14,0.92)] sm:px-5 sm:text-[10.5px]">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3 w-3 text-[#d6e4f6]" />
                 Jakarta, Indonesia

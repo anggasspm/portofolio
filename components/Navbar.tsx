@@ -18,7 +18,6 @@ import {
  */
 export default function Navbar() {
   const [activeId, setActiveId] = useState<SectionId>('home');
-  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [lensStyle, setLensStyle] = useState<React.CSSProperties>({ opacity: 0 });
   const navRowRef = useRef<HTMLDivElement>(null);
@@ -40,7 +39,6 @@ export default function Navbar() {
 
     const updateActive = () => {
       raf = 0;
-      setScrolled(window.scrollY > 140);
       if (window.scrollY < 120) {
         setActiveId('home');
         return;
@@ -112,7 +110,7 @@ export default function Navbar() {
       <header className="pointer-events-none fixed left-0 right-0 top-3.5 z-50 flex flex-col items-center px-3 sm:top-5 sm:px-6">
         <LiquidGlass
           variant="pill"
-          frost={scrolled ? 'medium' : 'none'}
+          backdrop="overlay"
           className="pointer-events-auto w-full max-w-[720px]"
           contentClassName="flex items-center justify-between gap-2 px-2 py-1.5 sm:px-2.5"
         >
@@ -189,6 +187,7 @@ export default function Navbar() {
           <div className="pointer-events-auto mt-2.5 w-full max-w-[720px] sm:hidden">
             <LiquidGlass
               variant="shell"
+              backdrop="overlay"
               radius={22}
               elevated
               className="animate-modal-calm w-full"
