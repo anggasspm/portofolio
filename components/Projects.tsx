@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Layers, X } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '@/data/projects';
 import ProjectPlate from './ProjectArtworks';
-import { GlassReveal, LiquidGlassCard } from './MotionPrimitives';
+import { Reveal } from './MotionPrimitives';
 
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -28,31 +28,25 @@ export default function Projects() {
   }, [selectedProject, lightbox]);
 
   return (
-    <section
-      id="projects"
-      className="relative mx-auto max-w-[1040px] scroll-mt-24 px-4 py-20 sm:px-8 md:px-24 xl:px-8"
-    >
-      <GlassReveal className="mb-12 text-center">
-        <div className="font-mono text-[11px] tracking-[0.22em] text-white/50 uppercase">
-          Selected Systems · 04
+    <section id="projects" className="relative mx-auto max-w-[1040px] scroll-mt-24 px-4 py-20 sm:px-8">
+      <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+        <div>
+          <div className="font-mono text-[11px] tracking-[0.14em] text-[#686870] uppercase">
+            Selected Work · 04
+          </div>
+          <h2 className="mt-2 font-sans text-[clamp(28px,4.2vw,42px)] font-light tracking-[-0.03em] text-white">
+            Shipped Systems
+          </h2>
         </div>
-        <h2 className="glow-title mt-3 font-sans text-[clamp(30px,5vw,52px)] font-extralight tracking-[-0.035em] text-white">
-          Engineered <span className="accent-gradient-text font-light">Projects</span>
-        </h2>
-        <p
-          className="mx-auto mt-3 max-w-[52ch] text-[14.5px] font-light leading-relaxed"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          Four production software systems spanning Go, Python Hybrid RAG, Rust WebAssembly, and
-          Multi-AI Git analysis. Click any preview to zoom or open architecture notes.
+        <p className="max-w-[44ch] text-[14px] font-light leading-relaxed text-[#9a9aa2]">
+          Click any preview to inspect fullscreen or open the full architecture notes.
         </p>
-      </GlassReveal>
+      </Reveal>
 
-      {/* 2x2 Sculpted Liquid Glass Showcase Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {PROJECTS.map((project, idx) => (
-          <GlassReveal key={project.id} delayMs={idx * 75} yOffset={26}>
-            <LiquidGlassCard className="flex h-full flex-col justify-between rounded-[26px] p-5 sm:p-6">
+          <Reveal key={project.id} delayMs={idx * 60}>
+            <article className="solid-panel flex h-full flex-col justify-between rounded-[20px] p-5">
               <div>
                 <ProjectPlate
                   project={project}
@@ -60,24 +54,19 @@ export default function Projects() {
                 />
 
                 <div className="mt-5 flex items-center justify-between gap-3">
-                  <span
-                    className="font-mono text-[10.5px] tracking-[0.14em] uppercase"
-                    style={{ color: 'var(--accent-1)' }}
-                  >
+                  <span className="font-mono text-[11px] text-[#686870] tabular-nums">
                     {project.fig} · {project.year}
                   </span>
-                  <span className="rounded-full border border-white/18 bg-white/[0.07] px-2.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-white/80 uppercase">
+                  <span className="rounded-full border border-white/12 bg-[#0a0a0b] px-2.5 py-0.5 font-mono text-[10px] text-white/75 uppercase">
                     {project.badge}
                   </span>
                 </div>
 
-                <h3 className="mt-2.5 font-sans text-[25px] font-light tracking-[-0.025em] text-white">
+                <h3 className="mt-2.5 font-sans text-[24px] font-normal tracking-[-0.02em] text-white">
                   {project.title}
                 </h3>
-                <p
-                  className="mt-2 text-[14px] font-light leading-[1.66]"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
+
+                <p className="mt-2 text-[14px] font-light leading-[1.68] text-[#9a9aa2]">
                   {project.summary}
                 </p>
 
@@ -85,7 +74,7 @@ export default function Projects() {
                   {project.stack.slice(0, 4).map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-full border border-white/14 bg-white/[0.05] px-2.5 py-1 font-mono text-[10.5px] text-white/75"
+                      className="rounded-md border border-white/10 bg-[#0a0a0b] px-2 py-0.5 font-mono text-[10.5px] text-white/65"
                     >
                       {tech}
                     </span>
@@ -93,14 +82,14 @@ export default function Projects() {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-4">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
                 <button
                   type="button"
                   onClick={() => setSelectedProject(project)}
-                  className="glass-shimmer inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/[0.08] px-4 py-2 text-[12.5px] font-light text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition-all hover:border-white/45 hover:bg-white/[0.16] active:scale-[0.96]"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-[#17171a] px-4 py-2 text-[12.5px] font-normal text-white transition-colors hover:border-white/35 hover:bg-[#1f1f24]"
                 >
-                  <Layers className="h-3.5 w-3.5" style={{ color: 'var(--accent-1)' }} />
-                  Architecture Specs
+                  <Layers className="h-3.5 w-3.5 text-white/70" />
+                  Architecture Notes
                 </button>
 
                 {project.liveUrl ? (
@@ -108,10 +97,7 @@ export default function Projects() {
                     href={project.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="glass-shimmer inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-medium text-[#0c0607] transition-transform hover:scale-[1.03]"
-                    style={{
-                      background: 'linear-gradient(135deg, var(--accent-1), var(--accent-2))',
-                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[12.5px] font-medium text-[#0a0a0b] transition-opacity hover:opacity-90"
                   >
                     Live Demo
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -121,137 +107,123 @@ export default function Projects() {
                     href={project.repoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 font-mono text-[11.5px] text-white/65 transition-colors hover:text-white"
+                    className="inline-flex items-center gap-1 px-2 py-2 font-mono text-[11.5px] text-[#9a9aa2] transition-colors hover:text-white"
                   >
                     GitHub
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 )}
               </div>
-            </LiquidGlassCard>
-          </GlassReveal>
+            </article>
+          </Reveal>
         ))}
       </div>
 
-      {/* Liquid Glass Architecture Specification Modal */}
+      {/* Crystal Liquid Glass Architecture Modal */}
       {selectedProject && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="glass-modal-title"
+          aria-labelledby="arch-modal-title"
           onClick={() => setSelectedProject(null)}
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/72 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-pop liquid-glass max-h-[88vh] w-full max-w-[680px] overflow-y-auto rounded-[28px] p-6 sm:p-8"
+            className="animate-modal-calm crystal-glass-shell max-h-[88vh] w-full max-w-[660px] overflow-y-auto rounded-[24px] p-6 sm:p-8"
           >
-            <div className="relative z-10">
-              <div className="flex items-start justify-between gap-4 border-b border-white/14 pb-5">
-                <div>
-                  <div
-                    className="font-mono text-[10.5px] tracking-[0.14em] uppercase"
-                    style={{ color: 'var(--accent-1)' }}
-                  >
-                    {selectedProject.fig} · Architecture Brief
-                  </div>
-                  <h3
-                    id="glass-modal-title"
-                    className="mt-1.5 font-sans text-[30px] font-light tracking-[-0.03em] text-white"
-                  >
-                    {selectedProject.title}
-                  </h3>
-                  <p className="mt-0.5 text-[13.5px] font-light text-white/65">
-                    {selectedProject.subtitle}
-                  </p>
+            <div className="flex items-start justify-between gap-4 border-b border-white/12 pb-5">
+              <div>
+                <div className="font-mono text-[10.5px] tracking-[0.12em] text-[#9a9aa2] uppercase">
+                  {selectedProject.fig} · Architecture Specification
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(null)}
-                  aria-label="Close architecture modal"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/[0.1] text-white/85 transition-colors hover:bg-white/[0.2] hover:text-white"
+                <h3
+                  id="arch-modal-title"
+                  className="mt-1.5 font-sans text-[28px] font-normal tracking-[-0.025em] text-white"
                 >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {selectedProject.specs.map((spec) => (
-                  <div
-                    key={spec.key}
-                    className="rounded-[14px] border border-white/14 bg-white/[0.05] px-3.5 py-2.5"
-                  >
-                    <div className="font-mono text-[9.5px] tracking-[0.12em] text-white/45 uppercase">
-                      {spec.key}
-                    </div>
-                    <div className="mt-0.5 font-mono text-[11.5px] text-white/90">{spec.value}</div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-6">
-                <div className="font-mono text-[10px] tracking-[0.14em] text-white/45 uppercase">
-                  Problem Context
-                </div>
-                <p
-                  className="mt-2 text-[14.5px] font-light leading-[1.72]"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  {selectedProject.problem}
+                  {selectedProject.title}
+                </h3>
+                <p className="mt-0.5 text-[13.5px] font-light text-[#9a9aa2]">
+                  {selectedProject.subtitle}
                 </p>
               </div>
 
-              <div className="mt-6">
-                <div className="font-mono text-[10px] tracking-[0.14em] text-white/45 uppercase">
-                  Engineering Decisions
-                </div>
-                <ol className="mt-3 space-y-2.5">
-                  {selectedProject.decisions.map((decision, i) => (
-                    <li
-                      key={decision}
-                      className="grid grid-cols-[24px_1fr] gap-2.5 text-[14px] font-light leading-[1.68] text-white/85"
-                    >
-                      <span
-                        className="font-mono text-[11px] tabular-nums"
-                        style={{ color: 'var(--accent-1)' }}
-                      >
-                        0{i + 1}
-                      </span>
-                      <span>{decision}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProject(null)}
+                aria-label="Close modal"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/14 pt-5">
-                <div className="flex flex-wrap gap-2">
-                  {selectedProject.liveUrl && (
-                    <a
-                      href={selectedProject.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-[12.5px] font-medium text-[#0c0607]"
-                      style={{
-                        background: 'linear-gradient(135deg, var(--accent-1), var(--accent-2))',
-                      }}
-                    >
-                      Visit Live Site
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  )}
+            <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {selectedProject.specs.map((spec) => (
+                <div
+                  key={spec.key}
+                  className="rounded-[12px] border border-white/10 bg-[#0a0a0b]/80 px-3.5 py-2.5"
+                >
+                  <div className="font-mono text-[9.5px] tracking-[0.12em] text-[#686870] uppercase">
+                    {spec.key}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[11.5px] text-white/90">{spec.value}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6">
+              <div className="font-mono text-[10px] tracking-[0.12em] text-[#686870] uppercase">
+                Problem Context
+              </div>
+              <p className="mt-2 text-[14.5px] font-light leading-[1.72] text-[#b4b4bc]">
+                {selectedProject.problem}
+              </p>
+            </div>
+
+            <div className="mt-6">
+              <div className="font-mono text-[10px] tracking-[0.12em] text-[#686870] uppercase">
+                Engineering Decisions
+              </div>
+              <ol className="mt-3 space-y-2.5">
+                {selectedProject.decisions.map((decision, i) => (
+                  <li
+                    key={decision}
+                    className="grid grid-cols-[24px_1fr] gap-2.5 text-[14px] font-light leading-[1.68] text-white/85"
+                  >
+                    <span className="font-mono text-[11px] text-[#686870] tabular-nums">
+                      0{i + 1}
+                    </span>
+                    <span>{decision}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-5">
+              <div className="flex flex-wrap gap-2">
+                {selectedProject.liveUrl && (
                   <a
-                    href={selectedProject.repoUrl}
+                    href={selectedProject.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/[0.08] px-5 py-2 text-[12.5px] font-light text-white hover:bg-white/[0.16]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2 text-[12.5px] font-medium text-[#0a0a0b] transition-opacity hover:opacity-90"
                   >
-                    GitHub Profile
+                    Visit Live Site
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
-                </div>
-                <span className="font-mono text-[10.5px] text-white/45">ESC to close</span>
+                )}
+                <a
+                  href={selectedProject.repoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-[12.5px] font-light text-white transition-colors hover:bg-white/20"
+                >
+                  GitHub Profile
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
               </div>
+              <span className="font-mono text-[10.5px] text-[#686870]">ESC to close</span>
             </div>
           </div>
         </div>
@@ -264,18 +236,18 @@ export default function Projects() {
           aria-modal="true"
           aria-label="Interface fullscreen preview"
           onClick={() => setLightbox(null)}
-          className="fixed inset-0 z-[95] flex items-center justify-center bg-black/82 p-4 backdrop-blur-md sm:p-8"
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-black/85 p-4 sm:p-8"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-pop liquid-glass w-full max-w-[1120px] rounded-[24px] p-4 sm:p-5"
+            className="animate-modal-calm crystal-glass-shell w-full max-w-[1120px] rounded-[20px] p-4 sm:p-5"
           >
-            <div className="relative z-10 mb-3 flex items-center justify-between gap-4 font-mono text-[11px] text-white/80">
+            <div className="mb-3 flex items-center justify-between gap-4 font-mono text-[11px] text-white/80">
               <span className="truncate">{lightbox.caption}</span>
               <button
                 type="button"
                 onClick={() => setLightbox(null)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-white hover:bg-white/20"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-white hover:bg-white/20"
               >
                 ESC
                 <X className="h-3.5 w-3.5" />
@@ -285,7 +257,7 @@ export default function Projects() {
             <img
               src={lightbox.src}
               alt={lightbox.caption}
-              className="relative z-10 max-h-[78vh] w-full rounded-[14px] border border-white/15 bg-white object-contain"
+              className="max-h-[78vh] w-full rounded-[12px] border border-white/12 bg-white object-contain"
             />
           </div>
         </div>

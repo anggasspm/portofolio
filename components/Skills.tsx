@@ -1,6 +1,3 @@
-'use client';
-
-import { useEffect, useRef, useState } from 'react';
 import {
   Cpu,
   Database,
@@ -11,153 +8,60 @@ import {
   Terminal,
   Zap,
 } from 'lucide-react';
-import { GlassReveal, LiquidGlassCard } from './MotionPrimitives';
+import { Reveal } from './MotionPrimitives';
 
 const STACK_CARDS = [
-  {
-    name: 'Go 1.27',
-    role: 'Concurrency · Net',
-    level: '92%',
-    pct: 92,
-    tone: '#67d8ef',
-    Icon: Server,
-  },
-  {
-    name: 'TypeScript',
-    role: 'Strict Full-Stack',
-    level: '95%',
-    pct: 95,
-    tone: '#7bb4ff',
-    Icon: FileCode2,
-  },
-  {
-    name: 'Python / FastAPI',
-    role: 'Hybrid RAG · SSE',
-    level: '90%',
-    pct: 90,
-    tone: '#f5cd79',
-    Icon: Terminal,
-  },
-  {
-    name: 'Rust WASM',
-    role: 'wasm-pack · Workers',
-    level: '84%',
-    pct: 84,
-    tone: '#ff8a6b',
-    Icon: Cpu,
-  },
-  {
-    name: 'Next.js / React',
-    role: 'App Router · 60 FPS',
-    level: '94%',
-    pct: 94,
-    tone: '#e5e7eb',
-    Icon: Globe,
-  },
-  {
-    name: 'Postgres / SQLite',
-    role: 'pgvector · WAL Mode',
-    level: '88%',
-    pct: 88,
-    tone: '#8fb8ff',
-    Icon: Database,
-  },
-  {
-    name: 'Anti-SSRF & CSP',
-    role: 'UU PDP · HMAC',
-    level: '90%',
-    pct: 90,
-    tone: '#6ee7b7',
-    Icon: ShieldCheck,
-  },
-  {
-    name: 'AI Retrieval',
-    role: 'BM25 + RRF Embeddings',
-    level: '87%',
-    pct: 87,
-    tone: '#f5b8a8',
-    Icon: Zap,
-  },
+  { name: 'Go 1.27', role: 'Concurrency · Net', pct: 92, Icon: Server },
+  { name: 'TypeScript', role: 'Strict Full-Stack', pct: 95, Icon: FileCode2 },
+  { name: 'Python / FastAPI', role: 'Hybrid RAG · SSE', pct: 90, Icon: Terminal },
+  { name: 'Rust WASM', role: 'wasm-pack · Workers', pct: 84, Icon: Cpu },
+  { name: 'Next.js / React', role: 'App Router · SSG', pct: 94, Icon: Globe },
+  { name: 'Postgres / SQLite', role: 'pgvector · WAL', pct: 88, Icon: Database },
+  { name: 'Anti-SSRF & CSP', role: 'UU PDP · HMAC', pct: 90, Icon: ShieldCheck },
+  { name: 'AI Retrieval', role: 'BM25 + RRF', pct: 87, Icon: Zap },
 ];
 
 export default function Skills() {
-  const gridRef = useRef<HTMLDivElement>(null);
-  const [filled, setFilled] = useState(false);
-
-  useEffect(() => {
-    const el = gridRef.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setFilled(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setFilled(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 },
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section
-      id="skills"
-      className="relative mx-auto max-w-[1040px] scroll-mt-24 px-4 py-20 sm:px-8 md:px-24 xl:px-8"
-    >
-      <GlassReveal className="mb-12 text-center">
-        <div className="font-mono text-[11px] tracking-[0.22em] text-white/50 uppercase">
-          Core Technologies
+    <section id="skills" className="relative mx-auto max-w-[1040px] scroll-mt-24 px-4 py-20 sm:px-8">
+      <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+        <div>
+          <div className="font-mono text-[11px] tracking-[0.14em] text-[#686870] uppercase">
+            Stack
+          </div>
+          <h2 className="mt-2 font-sans text-[clamp(28px,4.2vw,42px)] font-light tracking-[-0.03em] text-white">
+            Core Technologies
+          </h2>
         </div>
-        <h2 className="glow-title mt-3 font-sans text-[clamp(30px,5vw,50px)] font-extralight tracking-[-0.035em] text-white">
-          Technical <span className="accent-gradient-text font-light">Stack</span>
-        </h2>
-      </GlassReveal>
+        <p className="font-mono text-[11.5px] text-[#686870]">
+          Go · TypeScript · Python · Rust WebAssembly
+        </p>
+      </Reveal>
 
-      <div ref={gridRef} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {STACK_CARDS.map(({ name, role, level, pct, tone, Icon }, idx) => (
-          <GlassReveal key={name} delayMs={idx * 55} yOffset={22}>
-            <LiquidGlassCard className="group rounded-[22px] p-4">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -left-8 -top-12 h-24 w-24 rounded-full opacity-25 blur-2xl transition-opacity duration-300 group-hover:opacity-45"
-                style={{ backgroundColor: tone }}
-              />
-
-              <div className="relative z-10 flex items-center justify-between gap-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {STACK_CARDS.map(({ name, role, pct, Icon }, idx) => (
+          <Reveal key={name} delayMs={idx * 40}>
+            <div className="solid-panel rounded-[18px] p-4">
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-white/22 bg-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
-                    <Icon className="h-4 w-4" style={{ color: tone }} />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-[#0a0a0b]">
+                    <Icon className="h-4 w-4 text-white/80" />
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-[14.5px] font-normal text-white">{name}</div>
-                    <div className="truncate font-mono text-[10px] text-white/55">{role}</div>
+                    <div className="truncate text-[14px] font-normal text-white">{name}</div>
+                    <div className="truncate font-mono text-[10px] text-[#686870]">{role}</div>
                   </div>
                 </div>
-                <span className="shrink-0 font-mono text-[10.5px] text-white/60 tabular-nums">
-                  {level}
+                <span className="shrink-0 font-mono text-[10.5px] text-[#9a9aa2] tabular-nums">
+                  {pct}%
                 </span>
               </div>
 
-              <div className="relative z-10 mt-5 h-1 w-full overflow-hidden rounded-full bg-white/[0.1]">
-                <div
-                  className="h-full rounded-full transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                  style={{
-                    width: filled ? `${pct}%` : '0%',
-                    transitionDelay: `${idx * 60 + 120}ms`,
-                    background: `linear-gradient(90deg, var(--accent-1), ${tone})`,
-                    boxShadow: `0 0 14px ${tone}66`,
-                  }}
-                />
+              <div className="mt-4 h-[3px] w-full overflow-hidden rounded-full bg-white/10">
+                <div className="h-full rounded-full bg-white" style={{ width: `${pct}%` }} />
               </div>
-            </LiquidGlassCard>
-          </GlassReveal>
+            </div>
+          </Reveal>
         ))}
       </div>
     </section>

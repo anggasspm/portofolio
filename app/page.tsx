@@ -1,6 +1,5 @@
 import LiquidGlassFilter from '@/components/LiquidGlassFilter';
 import Navbar from '@/components/Navbar';
-import LiquidSideDock from '@/components/LiquidSideDock';
 import Hero from '@/components/Hero';
 import Projects from '@/components/Projects';
 import About from '@/components/About';
@@ -10,21 +9,15 @@ import MusicPlayer from '@/components/MusicPlayer';
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen">
-      {/* Static SVG Optical Bevel Refraction Filter for Liquid Glass */}
+    <div className="relative min-h-screen bg-[#0a0a0b] text-[#fafafa]">
+      {/* Mathematical Snell-law RGB Chromatic Liquid Glass SVG Refraction Filter */}
       <LiquidGlassFilter />
 
-      {/* Ambient Luminous Refraction Backdrop + Fine Subtle Grid */}
-      <div aria-hidden="true" className="ambient-canvas">
-        <div className="ambient-grid" />
-        <div className="ambient-orb ambient-orb-1" />
-        <div className="ambient-orb ambient-orb-2" />
-        <div className="ambient-orb ambient-orb-3" />
-      </div>
+      {/* Solid Dark Monochrome Hairline Grid (Zero Gradients) */}
+      <div aria-hidden="true" className="arch-grid-bg" />
 
-      {/* Synchronized Floating Liquid Glass Top Capsule + Morphing Left Dock */}
+      {/* Single Floating Crystal Liquid Glass Top Navbar */}
       <Navbar />
-      <LiquidSideDock />
 
       <main className="relative z-10">
         <Hero />
@@ -37,7 +30,7 @@ export default function Home() {
         <Contact />
       </div>
 
-      {/* Collapsible Currents Liquid Glass Spotify Player — Tame Impala */}
+      {/* Fixed Bottom-Right Crystal Liquid Glass Spotify Player — Tame Impala */}
       <MusicPlayer />
     </div>
   );
