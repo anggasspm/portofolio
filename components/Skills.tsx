@@ -23,22 +23,22 @@ const STACK_CARDS = [
 
 export default function Skills() {
   return (
-    <section id="skills" className="relative mx-auto max-w-[1040px] px-4 py-16 sm:px-8 sm:py-20">
-      <div data-scroll-anchor className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6">
+    <section id="skills" className="relative mx-auto max-w-[1040px] px-4 py-12 sm:px-8 sm:py-20">
+      <div data-scroll-anchor className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-white/15 pb-5 sm:mb-10 sm:gap-4 sm:pb-6">
         <div>
           <div className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#c2d1e6] [text-shadow:0_1px_10px_rgba(3,5,12,0.95)] uppercase">
             Stack
           </div>
-          <h2 className="mt-2 font-sans text-[clamp(28px,4.2vw,42px)] font-medium tracking-[-0.035em] text-[#f8fbff] [text-shadow:0_2px_18px_rgba(3,5,12,0.9)]">
+          <h2 className="mt-2 font-sans text-[clamp(26px,7vw,42px)] font-medium tracking-[-0.035em] text-[#f8fbff] [text-shadow:0_2px_18px_rgba(3,5,12,0.9)]">
             Core Technologies
           </h2>
         </div>
-        <p className="font-mono text-[11.5px] font-medium text-[#d4e0f2] [text-shadow:0_1px_10px_rgba(3,5,12,0.95)]">
+        <p className="font-mono text-[11px] font-medium text-[#d4e0f2] [text-shadow:0_1px_10px_rgba(3,5,12,0.95)] sm:text-[11.5px]">
           Go · TypeScript · Python · Rust WebAssembly
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {STACK_CARDS.map(({ name, role, pct, Icon }, idx) => (
           <Reveal key={name} delayMs={idx * 40}>
             <div className="solid-panel rounded-[18px] p-4">

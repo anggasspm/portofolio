@@ -15,7 +15,7 @@ function CurrentsCoverArt({ size = 40, circular = true }: { size?: number; circu
       height={size}
       viewBox="0 0 80 80"
       aria-hidden="true"
-      className={`shrink-0 overflow-hidden border border-white/20 ${
+      className={`shrink-0 overflow-hidden border border-white/22 ${
         circular ? 'rounded-full' : 'rounded-[10px]'
       }`}
     >
@@ -41,9 +41,11 @@ function CurrentsCoverArt({ size = 40, circular = true }: { size?: number; circu
 }
 
 /**
- * Properly fixed bottom-right Crystal Liquid Glass Spotify Player
+ * Fixed bottom-right Crystal Liquid Glass Spotify Player
  * featuring "The Less I Know The Better" — Tame Impala.
- * Outer wrapper is strictly `fixed bottom-5 right-5 z-50` so it never drops inline.
+ * - Desktop (>= sm): Full sleek 336px capsule matching the Top Navbar.
+ * - Mobile (< sm): Ultra-compact non-intrusive floating pill (artwork + EQ + play)
+ *   when collapsed so it never covers content cards; expands cleanly full-width when tapped.
  */
 export default function MusicPlayer() {
   const [expanded, setExpanded] = useState(false);
@@ -61,64 +63,68 @@ export default function MusicPlayer() {
     <div
       role="region"
       aria-label="Music player — The Less I Know The Better by Tame Impala"
-      className="fixed bottom-5 right-5 z-50 w-[min(336px,calc(100vw-24px))]"
+      className={`fixed bottom-4 right-4 z-50 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:bottom-5 sm:right-5 sm:w-[336px] ${
+        expanded ? 'left-3 right-3 w-auto sm:left-auto' : 'w-auto'
+      }`}
     >
       <LiquidGlass
         variant={expanded ? 'shell' : 'pill'}
         radius={expanded ? 24 : 9999}
+        elevated={expanded}
         className="w-full"
       >
-        {/* Expandable Spotify Embed (stays mounted once opened so music keeps playing) */}
-        <div
-          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            expanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-          }`}
-        >
-          <div className="overflow-hidden">
-            <div className="border-b border-white/12 p-3.5">
-              <div className="mb-2.5 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.08em] text-white/70 uppercase">
-                  <Music2 className="h-3.5 w-3.5 text-white/80" />
-                  <span>Currents · 2015</span>
-                </div>
-                <a
-                  href={SPOTIFY_TRACK_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-white/18 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] text-white/85 transition-colors hover:bg-white/20"
-                >
-                  Spotify
-                  <ExternalLink className="h-2.5 w-2.5" />
-                </a>
+        {/* Expandable Spotify Embed: collapses both height AND width when minimized so mobile pill stays compact */}
+        {hasMountedEmbed && (
+          <div className={expanded ? 'block border-b border-white/15 p-3.5' : 'h-0 w-0 overflow-hidden'}>
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 font-mono text-[10px] font-medium tracking-[0.08em] text-[#d4e0f2] uppercase">
+                <Music2 className="h-3.5 w-3.5 text-white" />
+                <span>Currents · 2015</span>
               </div>
+              <a
+                href={SPOTIFY_TRACK_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-white/22 bg-[#060a14]/70 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#f8fbff] transition-colors hover:bg-white/20"
+              >
+                Spotify
+                <ExternalLink className="h-2.5 w-2.5" />
+              </a>
+            </div>
 
-              {hasMountedEmbed && (
-                <div className="overflow-hidden rounded-[12px] border border-white/10 bg-[#0a0a0b]">
-                  <iframe
-                    title="Tame Impala — The Less I Know The Better on Spotify"
-                    src={SPOTIFY_EMBED_URL}
-                    width="100%"
-                    height="152"
-                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                    loading="lazy"
-                    className="block w-full border-0"
-                  />
-                </div>
-              )}
+            <div className="overflow-hidden rounded-[12px] border border-white/12 bg-[#060a14]">
+              <iframe
+                title="Tame Impala — The Less I Know The Better on Spotify"
+                src={SPOTIFY_EMBED_URL}
+                width="100%"
+                height="152"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy"
+                className="block w-full border-0"
+              />
             </div>
           </div>
-        </div>
+        )}
 
         {/* Compact Mini Capsule matching Top Navbar */}
-        <div className="flex items-center gap-3 px-2.5 py-2">
+        <div className="flex items-center gap-2.5 px-2 py-1.5 sm:gap-3 sm:px-2.5 sm:py-2">
           <button
             type="button"
             onClick={togglePlayer}
-            className="flex min-w-0 flex-1 items-center gap-3 text-left"
+            className="flex min-w-0 flex-1 items-center gap-2.5 text-left sm:gap-3"
           >
-            <CurrentsCoverArt size={40} circular={!expanded} />
+            <CurrentsCoverArt size={38} circular={!expanded} />
 
-            <div className="min-w-0 flex-1">
+            {/* Compact EQ indicator on mobile when collapsed; full track title on expanded or desktop */}
+            {!expanded && (
+              <span className="flex h-3 shrink-0 items-end gap-[2px] sm:hidden" aria-hidden="true">
+                <span className="eq-bar" />
+                <span className="eq-bar" />
+                <span className="eq-bar" />
+              </span>
+            )}
+
+            <div className={`min-w-0 flex-1 ${expanded ? 'block' : 'hidden sm:block'}`}>
               <div className="flex items-center gap-2">
                 <span className="truncate text-[13px] font-medium tracking-[-0.015em] text-white [text-shadow:0_1px_8px_rgba(3,5,14,0.92)]">
                   The Less I Know The Better
@@ -139,7 +145,7 @@ export default function MusicPlayer() {
             type="button"
             onClick={togglePlayer}
             aria-label={expanded ? 'Minimize music player' : 'Open and play track'}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#0a0a0b] transition-opacity hover:opacity-90"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f8fbff] text-[#04070f] transition-opacity hover:opacity-90"
           >
             {expanded ? (
               <ChevronDown className="h-4 w-4" />

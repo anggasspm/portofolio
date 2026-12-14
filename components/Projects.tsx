@@ -29,8 +29,8 @@ export default function Projects() {
   }, [selectedProject, lightbox]);
 
   return (
-    <section id="projects" className="relative mx-auto max-w-[1040px] px-4 py-16 sm:px-8 sm:py-20">
-      <div data-scroll-anchor className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6">
+    <section id="projects" className="relative mx-auto max-w-[1040px] px-4 py-12 sm:px-8 sm:py-20">
+      <div data-scroll-anchor className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-white/15 pb-5 sm:mb-10 sm:gap-4 sm:pb-6">
         <div>
           <div className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#c2d1e6] [text-shadow:0_1px_10px_rgba(3,5,12,0.95)] uppercase">
             Selected Work · 04
@@ -44,12 +44,12 @@ export default function Projects() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2">
         {PROJECTS.map((project, idx) => (
           <Reveal key={project.id} delayMs={idx * 60}>
             <article
               id={`card-${project.id}`}
-              className="solid-panel flex h-full flex-col justify-between rounded-[20px] p-5"
+              className="solid-panel flex h-full flex-col justify-between rounded-[20px] p-4 sm:p-5"
             >
               <div>
                 <ProjectPlate
@@ -135,10 +135,11 @@ export default function Projects() {
           <LiquidGlass
             variant="shell"
             radius={24}
+            elevated
             scrollable
             onClick={(e) => e.stopPropagation()}
             className="animate-modal-calm w-full max-w-[660px]"
-            contentClassName="max-h-[88vh] p-6 sm:p-8"
+            contentClassName="max-h-[85vh] p-5 sm:p-8"
           >
             <div className="flex items-start justify-between gap-4 border-b border-white/15 pb-5">
               <div>

@@ -53,7 +53,7 @@ export default function ProjectPlate({ project, onInspectImage }: ProjectPlatePr
           loading="lazy"
           className="h-full w-full object-contain object-center transition-opacity duration-200 group-hover:opacity-95"
         />
-        <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#0a0a0b]/85 px-3 py-1 font-mono text-[10px] tracking-[0.06em] text-white uppercase opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+        <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#060a14]/85 px-2.5 py-1 font-mono text-[9.5px] tracking-[0.06em] text-white uppercase opacity-90 transition-opacity duration-200 sm:bottom-2.5 sm:right-2.5 sm:px-3 sm:text-[10px] sm:opacity-0 sm:group-hover:opacity-100">
           <Expand className="h-3 w-3" />
           Inspect
         </span>

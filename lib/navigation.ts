@@ -8,8 +8,11 @@ export const NAV_SECTIONS: { id: SectionId; label: string }[] = [
   { id: 'contact', label: 'Contact' },
 ];
 
-/** Exact Y clearance below the floating top navbar (top 20px + 46px pill + 28px visual margin) */
-export const NAVBAR_SCROLL_OFFSET = 94;
+/** Exact Y clearance below the floating top navbar (mobile 80px, desktop 94px) */
+export function getNavbarScrollOffset(): number {
+  if (typeof window === 'undefined') return 94;
+  return window.innerWidth < 640 ? 80 : 94;
+}
 
 export function getSectionAnchor(id: SectionId): HTMLElement | null {
   const section = document.getElementById(id);
@@ -24,13 +27,19 @@ export function scrollToSection(id: SectionId) {
   }
   const anchor = getSectionAnchor(id);
   if (!anchor) return;
-  const top = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - NAVBAR_SCROLL_OFFSET);
+  const top = Math.max(
+    0,
+    anchor.getBoundingClientRect().top + window.scrollY - getNavbarScrollOffset(),
+  );
   window.scrollTo({ top, behavior: 'smooth' });
 }
 
 export function scrollToElementId(elementId: string) {
   const el = document.getElementById(elementId);
   if (!el) return;
-  const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - NAVBAR_SCROLL_OFFSET);
+  const top = Math.max(
+    0,
+    el.getBoundingClientRect().top + window.scrollY - getNavbarScrollOffset(),
+  );
   window.scrollTo({ top, behavior: 'smooth' });
 }

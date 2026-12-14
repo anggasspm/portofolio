@@ -9,6 +9,8 @@ interface LiquidGlassProps {
   variant?: GlassVariant;
   /** Override border radius in pixels. Defaults to pill (9999) or shell (24). */
   radius?: number;
+  /** Deeper smoked crystal tint for overlay menus/popovers over dense text. */
+  elevated?: boolean;
   scrollable?: boolean;
   className?: string;
   contentClassName?: string;
@@ -122,6 +124,7 @@ export default function LiquidGlass({
   children,
   variant = 'pill',
   radius,
+  elevated = false,
   scrollable = false,
   className = '',
   contentClassName = '',
@@ -202,9 +205,10 @@ export default function LiquidGlass({
   const clipRadiusCss = filterState
     ? `${filterState.radiusPx}px`
     : radiusCss;
-  const blurStd = variant === 'pill' ? 0.35 : 0.45;
-  const tintBg =
-    variant === 'pill'
+  const blurStd = elevated ? 4 : variant === 'pill' ? 0.35 : 0.45;
+  const tintBg = elevated
+    ? 'rgba(5, 9, 20, 0.78)'
+    : variant === 'pill'
       ? supportsSvgFilter
         ? 'rgba(5, 9, 20, 0.24)'
         : 'rgba(6, 10, 22, 0.46)'
