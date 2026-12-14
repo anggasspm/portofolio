@@ -7,7 +7,7 @@ import { Reveal } from './MotionPrimitives';
 import { scrollToElementId, scrollToSection } from '@/lib/navigation';
 
 const METRICS = [
-  { value: '3.92 / 4.00', label: 'GPA · UPNVJ' },
+  { value: '3.88 / 4.00', label: 'GPA · UPNVJ' },
   { value: '04', label: 'Shipped Systems' },
   { value: 'Go · TS · Py · Rust', label: 'Core Stack' },
 ];
@@ -121,19 +121,27 @@ export default function Hero() {
         </Reveal>
       </div>
 
-      {/* Unified Bottom Metrics Strip */}
+      {/* Symmetrical Bottom Metrics Strip (aligned flush-left, exact-center, flush-right) */}
       <Reveal delayMs={120} className="mt-10 border-t border-white/15 pt-6 sm:mt-14 sm:pt-7">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 sm:gap-6">
-          {METRICS.map((item, idx) => (
-            <div key={item.label} className={idx === 2 ? 'col-span-2 sm:col-span-1' : ''}>
-              <div className="font-sans text-[19px] font-medium tracking-[-0.025em] text-[#f8fbff] [text-shadow:0_2px_14px_rgba(3,5,12,0.98),0_0_4px_rgba(3,5,12,0.95)] tabular-nums sm:text-[21px]">
-                {item.value}
+        <div className="grid grid-cols-2 items-center gap-x-4 gap-y-4 sm:grid-cols-3 sm:gap-6">
+          {METRICS.map((item, idx) => {
+            const alignClass =
+              idx === 0
+                ? 'text-left'
+                : idx === 1
+                  ? 'text-right sm:text-center'
+                  : 'col-span-2 border-t border-white/10 pt-4 text-center sm:col-span-1 sm:border-t-0 sm:pt-0 sm:text-right';
+            return (
+              <div key={item.label} className={alignClass}>
+                <div className="font-sans text-[19px] font-medium tracking-[-0.025em] text-[#f8fbff] [text-shadow:0_2px_14px_rgba(3,5,12,0.98),0_0_4px_rgba(3,5,12,0.95)] tabular-nums sm:text-[21px]">
+                  {item.value}
+                </div>
+                <div className="mt-1 font-mono text-[10px] font-medium tracking-[0.08em] text-[#d4e0f2] [text-shadow:0_2px_12px_rgba(3,5,12,1),0_0_4px_rgba(3,5,12,0.98)] uppercase sm:text-[10.5px]">
+                  {item.label}
+                </div>
               </div>
-              <div className="mt-1 font-mono text-[10px] font-medium tracking-[0.06em] text-[#d4e0f2] [text-shadow:0_2px_12px_rgba(3,5,12,1),0_0_4px_rgba(3,5,12,0.98)] uppercase sm:text-[10.5px]">
-                {item.label}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </Reveal>
     </section>

@@ -6,7 +6,7 @@ const MILESTONES = [
     Icon: GraduationCap,
     period: '2024 — 2028',
     title: 'B.S. in Informatics',
-    org: 'UPN Veteran Jakarta · GPA 3.92 / 4.00',
+    org: 'UPN Veteran Jakarta · GPA 3.88 / 4.00',
     note: 'Distributed backend architecture, applied AI retrieval, security engineering, and interface craft.',
   },
   {
