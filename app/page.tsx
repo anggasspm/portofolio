@@ -10,14 +10,14 @@ import MusicPlayer from '@/components/MusicPlayer';
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-[#09090b] text-[#fafafa]">
-      {/* Seamless Inward-Sampling RGB Optical Liquid Glass Refraction Filter */}
+    <div className="relative min-h-screen bg-[#04070f] text-[#f4f7fc]">
+      {/* Real Optical Liquid Glass SVG Filter (near-zero blur + live RGB dispersion) */}
       <LiquidGlassFilter />
 
-      {/* Slow Kinetic Architectural Studio Light Beams (Showcases Liquid Glass Live) */}
+      {/* Slowed-Down Molten Liquid-Chrome / Obsidian-Navy Fluid Surface (DgvtCc1t_Dc) */}
       <KineticLightBackdrop />
 
-      {/* Single Floating Crystal Liquid Glass Top Navbar */}
+      {/* Single Floating Real Liquid Glass Top Navbar */}
       <Navbar />
 
       <main className="relative z-10">
@@ -31,7 +31,7 @@ export default function Home() {
         <Contact />
       </div>
 
-      {/* Fixed Bottom-Right Crystal Liquid Glass Spotify Player — Tame Impala */}
+      {/* Fixed Bottom-Right Real Liquid Glass Spotify Player — Tame Impala */}
       <MusicPlayer />
     </div>
   );

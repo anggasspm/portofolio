@@ -3,14 +3,13 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Generates an INWARD-sampling convex rounded-bevel displacement map.
- * Why inward (+nx, +ny) + 2px outer safety taper?
- * Sampling inward pulls pixels from INSIDE the backdrop rather than outside
- * the element bounds — completely eliminating the bottom/edge cut artifact
- * ("potongan di bawahnya") while keeping genuine curved glass rim refraction
- * and clean RGB chromatic edge dispersion at 60 FPS.
+ * Generates an INWARD-sampling superellipse/pill convex bevel displacement map
+ * modeled directly on the thick molded glass cross-section in reel DgvtCc1t_Dc:
+ * - Flat interior (R=128, G=128) -> near-zero distortion, razor-clear liquid chrome behind text
+ * - Steep curved perimeter bevel -> strong inward optical bending + vivid RGB spectral splitting
+ * - 2px smooth outer edge taper -> ZERO harsh bottom/edge clipping artifacts
  */
-function buildSeamlessGlassMap(
+function buildOpticalGlassMap(
   width: number,
   height: number,
   cornerRadius: number,
@@ -63,15 +62,17 @@ function buildSeamlessGlassMap(
           ny = py >= 0 ? 1 : -1;
         }
 
-        // Smooth bell curve peaking cleanly inside the bevel (zero harsh cut at exact 0px border)
-        const u = distFromEdge / bevelPx; // 0 at edge -> 1 inside flat center
-        const outerFade = Math.min(1, distFromEdge / 2.2);
-        const innerFade = Math.pow(1 - u, 1.8);
-        const strength = outerFade * innerFade;
+        // Convex molded glass bevel profile: smooth bend near perimeter, crystal flat interior
+        const u = distFromEdge / bevelPx;
+        const outerSafety = Math.min(1, distFromEdge / 1.5);
+        const slope = Math.pow(1 - u, 1.8);
+        const strength = outerSafety * slope;
 
-        // Positive (+nx, +ny) samples smoothly INWARD (magnifying lens, never out-of-bounds!)
-        rx = Math.max(8, Math.min(248, Math.round(128 + nx * strength * 110)));
-        gy = Math.max(8, Math.min(248, Math.round(128 + ny * strength * 110)));
+        // SVG feDisplacementMap formula: P'(x,y) = P(x + scale*(R-0.5), y + scale*(G-0.5)).
+        // Subtracting (nx, ny) shifts the lookup STRICTLY INWARD toward the element center
+        // so R, G, and B NEVER sample out-of-bounds transparency (eliminates blue/cut edge artifacts!).
+        rx = Math.max(4, Math.min(252, Math.round(128 - nx * strength * 116)));
+        gy = Math.max(4, Math.min(252, Math.round(128 - ny * strength * 116)));
       }
 
       const idx = (y * width + x) * 4;
@@ -87,18 +88,19 @@ function buildSeamlessGlassMap(
 }
 
 /**
- * Seamless Optical Liquid Glass Filter (Zero edge-cut artifacts):
- * - Extended filter region (-15%..-30%) + edgeMode="duplicate" blur prevents boundary clipping
- * - Refined subtle RGB prism split (R=11, G=8.5, B=6) keeps white labels razor-legible
- *   even over pure white project screenshots
+ * REAL LIQUID GLASS SVG Filter (DgvtCc1t_Dc specification):
+ * - Near-zero blur (stdDeviation 0.65) -> crystal clear, NOT CSS fog
+ * - Wavelength-dependent 3-channel RGB refraction (R=18, G=13.5, B=9)
+ *   producing live Red / Emerald Green / Electric Cyan prismatic ribbons wherever
+ *   bright liquid-chrome ridges cross behind the curved glass edge.
  */
 export default function LiquidGlassFilter() {
   const [pillMap, setPillMap] = useState<string>('');
   const [shellMap, setShellMap] = useState<string>('');
 
   useEffect(() => {
-    setPillMap(buildSeamlessGlassMap(320, 64, 32, 13));
-    setShellMap(buildSeamlessGlassMap(260, 120, 20, 13));
+    setPillMap(buildOpticalGlassMap(320, 64, 32, 16));
+    setShellMap(buildOpticalGlassMap(320, 220, 24, 24));
   }, []);
 
   if (!pillMap) return null;
@@ -111,34 +113,34 @@ export default function LiquidGlassFilter() {
       style={{ position: 'fixed', width: 0, height: 0, pointerEvents: 'none' }}
     >
       <defs>
+        {/* Floating Pill Glass (Top Navbar & Hero Contact Pill) */}
+        {/* Note: Omitting x/y/width/height on <feImage> maps it to the exact filter region (0..100% of element bbox),
+            avoiding the <svg width="0" height="0"> percentage trap while keeping scale/stdDeviation in exact CSS px. */}
         <filter
           id="liquid-glass-pill"
-          x="-15%"
-          y="-35%"
-          width="130%"
-          height="170%"
+          filterUnits="objectBoundingBox"
+          x="0%"
+          y="0%"
+          width="100%"
+          height="100%"
           colorInterpolationFilters="sRGB"
         >
           <feImage
             href={pillMap}
-            x="0%"
-            y="0%"
-            width="100%"
-            height="100%"
             preserveAspectRatio="none"
             result="bevelMap"
           />
           <feGaussianBlur
             in="SourceGraphic"
-            stdDeviation="3.2"
+            stdDeviation="0.55"
             edgeMode="duplicate"
-            result="polished"
+            result="crystal"
           />
 
           <feDisplacementMap
-            in="polished"
+            in="crystal"
             in2="bevelMap"
-            scale="11"
+            scale="26"
             xChannelSelector="R"
             yChannelSelector="G"
             result="dispR"
@@ -151,9 +153,9 @@ export default function LiquidGlassFilter() {
           />
 
           <feDisplacementMap
-            in="polished"
+            in="crystal"
             in2="bevelMap"
-            scale="8.5"
+            scale="20"
             xChannelSelector="R"
             yChannelSelector="G"
             result="dispG"
@@ -166,9 +168,9 @@ export default function LiquidGlassFilter() {
           />
 
           <feDisplacementMap
-            in="polished"
+            in="crystal"
             in2="bevelMap"
-            scale="6"
+            scale="14"
             xChannelSelector="R"
             yChannelSelector="G"
             result="dispB"
@@ -184,34 +186,32 @@ export default function LiquidGlassFilter() {
           <feBlend in="rg" in2="chB" mode="screen" />
         </filter>
 
+        {/* Molded Rounded-Rectangle Glass Shell (Shipped Index Card, Music Player & Modals) */}
         <filter
           id="liquid-glass-shell"
-          x="-15%"
-          y="-25%"
-          width="130%"
-          height="150%"
+          filterUnits="objectBoundingBox"
+          x="0%"
+          y="0%"
+          width="100%"
+          height="100%"
           colorInterpolationFilters="sRGB"
         >
           <feImage
             href={shellMap}
-            x="0%"
-            y="0%"
-            width="100%"
-            height="100%"
             preserveAspectRatio="none"
             result="shellBevel"
           />
           <feGaussianBlur
             in="SourceGraphic"
-            stdDeviation="4"
+            stdDeviation="0.7"
             edgeMode="duplicate"
-            result="polishedShell"
+            result="crystalShell"
           />
 
           <feDisplacementMap
-            in="polishedShell"
+            in="crystalShell"
             in2="shellBevel"
-            scale="10"
+            scale="28"
             xChannelSelector="R"
             yChannelSelector="G"
             result="sR"
@@ -224,9 +224,9 @@ export default function LiquidGlassFilter() {
           />
 
           <feDisplacementMap
-            in="polishedShell"
+            in="crystalShell"
             in2="shellBevel"
-            scale="8"
+            scale="21"
             xChannelSelector="R"
             yChannelSelector="G"
             result="sG"
@@ -239,9 +239,9 @@ export default function LiquidGlassFilter() {
           />
 
           <feDisplacementMap
-            in="polishedShell"
+            in="crystalShell"
             in2="shellBevel"
-            scale="6"
+            scale="14"
             xChannelSelector="R"
             yChannelSelector="G"
             result="sB"

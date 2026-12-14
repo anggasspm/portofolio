@@ -3,18 +3,20 @@
 @tailwind utilities;
 
 /* =========================================================================
-   MONOCHROME SOLID ARCHITECTURAL DARK + SEAMLESS OPTICAL LIQUID GLASS
-   Zero AI color gradients. Zero bounce animations.
+   MIDNIGHT OBSIDIAN-NAVY + LIQUID CHROME + REAL OPTICAL LIQUID GLASS
+   Faithfully calibrated to DgvtCc1t_Dc:
+   - Cool obsidian-navy & silver chrome palette (zero warm AI gradients)
+   - Crystal-clear near-zero-blur glass with live RGB edge dispersion & Fresnel rim
    ========================================================================= */
 :root {
   color-scheme: dark;
-  --bg: #09090b;
-  --surface: #111114;
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.22);
-  --text-primary: #fafafa;
-  --text-secondary: #9a9aa2;
-  --text-muted: #686870;
+  --bg: #04070f;
+  --surface: rgba(7, 11, 22, 0.78);
+  --border: rgba(214, 228, 248, 0.13);
+  --border-strong: rgba(226, 238, 255, 0.28);
+  --text-primary: #f4f7fc;
+  --text-secondary: #9aa8bf;
+  --text-muted: #687791;
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -35,86 +37,73 @@
 }
 
 ::selection {
-  background-color: #ffffff;
-  color: #09090b;
-}
-
-/* Crisp flat 1px architectural hairline grid */
-.arch-grid-bg {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-/* Slow, seamless 44s GPU diagonal studio beam drift */
-@keyframes kineticBeamDrift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.kinetic-beam-track {
-  animation: kineticBeamDrift 44s linear infinite;
-  will-change: transform;
+  background-color: #eef4fc;
+  color: #04070f;
 }
 
 /* =========================================================================
-   SEAMLESS CRYSTAL LIQUID GLASS (Zero bottom-edge cut, readable over white UI)
+   REAL LIQUID GLASS — FLOATING PILLS (Top Navbar & Hero Contact Pill)
+   Hard razor outer edge, near-zero blur crystal center, Fresnel specular rim,
+   live background-driven RGB chromatic dispersion along the curved perimeter.
    ========================================================================= */
 .crystal-glass-pill {
   position: relative;
   overflow: hidden;
   border-radius: 9999px;
-  background-color: rgba(10, 10, 13, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(16px) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(16px) saturate(160%) brightness(1.04);
+  background-color: rgba(6, 10, 22, 0.42);
+  border: 1px solid rgba(220, 234, 252, 0.26);
+  backdrop-filter: blur(12px) saturate(165%) brightness(1.06);
+  -webkit-backdrop-filter: blur(12px) saturate(165%) brightness(1.06);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.44),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
-    inset 1px 0 0 rgba(255, 255, 255, 0.15),
-    inset -1px 0 0 rgba(255, 255, 255, 0.15),
-    0 18px 46px -14px rgba(0, 0, 0, 0.78);
+    inset 0 1.25px 0 rgba(242, 248, 255, 0.68),
+    inset 0 -1px 0 rgba(184, 204, 232, 0.24),
+    inset 1px 0 0 rgba(224, 236, 255, 0.24),
+    inset -1px 0 0 rgba(224, 236, 255, 0.2),
+    0 18px 46px -12px rgba(2, 4, 12, 0.84);
 }
 
 @supports (backdrop-filter: url(#liquid-glass-pill)) {
   .crystal-glass-pill {
-    background-color: rgba(10, 10, 13, 0.46);
-    backdrop-filter: url(#liquid-glass-pill) saturate(150%) brightness(1.02);
+    background-color: rgba(6, 10, 22, 0.34);
+    backdrop-filter: url(#liquid-glass-pill) saturate(155%) brightness(1.06) contrast(1.04);
   }
 }
 
+/* =========================================================================
+   REAL LIQUID GLASS — MOLDED ROUNDED SHELLS (Hero Index Card, Music Player, Modals)
+   Never sets `position` so fixed positioning works cleanly on MusicPlayer.
+   ========================================================================= */
 .crystal-glass-shell {
   overflow: hidden;
-  background-color: rgba(12, 12, 15, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(18px) saturate(155%);
-  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  background-color: rgba(6, 10, 22, 0.54);
+  border: 1px solid rgba(220, 234, 252, 0.24);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-    0 24px 64px -16px rgba(0, 0, 0, 0.82);
+    inset 0 1.25px 0 rgba(240, 246, 255, 0.62),
+    inset 0 -1px 0 rgba(180, 200, 228, 0.22),
+    inset 1px 0 0 rgba(220, 234, 252, 0.2),
+    inset -1px 0 0 rgba(220, 234, 252, 0.16),
+    0 24px 64px -16px rgba(2, 4, 12, 0.86);
 }
 
 @supports (backdrop-filter: url(#liquid-glass-shell)) {
   .crystal-glass-shell {
-    background-color: rgba(12, 12, 15, 0.58);
-    backdrop-filter: url(#liquid-glass-shell) saturate(145%) brightness(1.02);
+    background-color: rgba(6, 10, 22, 0.42);
+    backdrop-filter: url(#liquid-glass-shell) saturate(150%) brightness(1.04) contrast(1.03);
   }
 }
 
-/* Solid dark panel with crisp 1px border (subtle translucent tint lets slow beams breathe softly) */
+/* Clean Smoked Obsidian Panels (Project cards, About, Stack, Contact)
+   High contrast & legibility over the flowing chrome waves */
 .solid-panel {
-  background-color: rgba(17, 17, 20, 0.88);
+  background-color: var(--surface);
   border: 1px solid var(--border);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(226, 238, 255, 0.12),
+    0 18px 44px -16px rgba(2, 4, 12, 0.72);
   transition: border-color 220ms ease, background-color 220ms ease;
 }
 
@@ -130,11 +119,11 @@
   left: 0;
   border-radius: 9999px;
   pointer-events: none;
-  background-color: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.32);
+  background-color: rgba(226, 238, 255, 0.16);
+  border: 1px solid rgba(238, 246, 255, 0.36);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 0 rgba(184, 204, 232, 0.18);
   transition:
     transform 320ms var(--ease-calm),
     width 280ms var(--ease-calm),
@@ -168,7 +157,7 @@
 .eq-bar {
   width: 2px;
   border-radius: 999px;
-  background-color: #ffffff;
+  background-color: #eef4fc;
   animation: eqPulse 0.78s ease-in-out infinite alternate;
 }
 
@@ -189,19 +178,18 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(214, 228, 248, 0.18);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(226, 238, 255, 0.34);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .kinetic-beam-track,
   .eq-bar,
   .animate-modal-calm {
     animation: none !important;

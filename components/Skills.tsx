@@ -24,16 +24,16 @@ const STACK_CARDS = [
 export default function Skills() {
   return (
     <section id="skills" className="relative mx-auto max-w-[1040px] px-4 py-16 sm:px-8 sm:py-20">
-      <div data-scroll-anchor className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+      <div data-scroll-anchor className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6">
         <div>
-          <div className="font-mono text-[11px] tracking-[0.14em] text-[#686870] uppercase">
+          <div className="font-mono text-[11px] tracking-[0.14em] text-[#b8c8df] uppercase">
             Stack
           </div>
-          <h2 className="mt-2 font-sans text-[clamp(28px,4.2vw,42px)] font-light tracking-[-0.03em] text-white">
+          <h2 className="mt-2 font-sans text-[clamp(28px,4.2vw,42px)] font-light tracking-[-0.03em] text-[#f4f7fc] drop-shadow-[0_2px_16px_rgba(3,5,12,0.75)]">
             Core Technologies
           </h2>
         </div>
-        <p className="font-mono text-[11.5px] text-[#686870]">
+        <p className="font-mono text-[11.5px] text-[#b8c8df]">
           Go · TypeScript · Python · Rust WebAssembly
         </p>
       </div>
